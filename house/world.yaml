@@ -2,6 +2,19 @@ name: house
 kind: sim
 engine: mujoco
 label: Beverly Hills hillside mansion
+label_zh: 比弗利山庄别墅
+max_robots: 4
+cover: /worlds/house/cover.webp
+description: Three-storey hillside residence with enclosed estate grounds, continuous indoor-outdoor paths, sunken swimming pool, four time-of-day presets, and shared multi-robot physics.
+description_zh: 三层加州山坡独栋别墅与封闭宅地，贯通室内外通道、下沉泳池与草坪庭院，配备四时段光照与多机器人共享物理仿真。
+highlights:
+  - Three-storey residence with enclosed courtyard and sunken pool
+  - Shared multi-robot physics (up to 4 robots) across indoor and outdoor zones
+  - Continuous navigable floor plan with four lighting presets
+highlights_zh:
+  - 三层独栋住宅、封闭庭院草坪与下沉式泳池
+  - 支持最多 4 台机器人跨室内外共享物理协同
+  - 连续可通行室内外动线与四时段光照预设
 assets_root: nerv-assets
 explore: .cache/explore/house/manifest.json
 supports:

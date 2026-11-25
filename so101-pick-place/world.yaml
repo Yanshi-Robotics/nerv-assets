@@ -3,6 +3,22 @@
   "kind": "sim",
   "engine": "mujoco",
   "label": "SO-101: Single snack into basket",
+  "label_zh": "SO-101：单零食抓取入盒",
+  "single_node": true,
+  "max_robots": 1,
+  "cover": "/worlds/so101-pick-place/cover.webp",
+  "description": "Configurable tabletop pick-and-place arena with a target basket and swappable compliant or rigid objects (snack packet, cloth, cookie carton, drink can).",
+  "description_zh": "可配置桌面抓取与投放操作台，包含目标收纳篮与多种可替换物体（柔性零食包、布片、饼干盒、饮料罐、刚体对照块），支持在线重建切换物体。",
+  "highlights": [
+    "Swappable target objects including compliant flex volumes and rigid props",
+    "Live scene reconfiguration and rebuild from the Workbench panel",
+    "Overhead and wrist cameras calibrated for tabletop grasping"
+  ],
+  "highlights_zh": [
+    "支持柔性包、布片与刚体盒罐等 5 种物体实时替换",
+    "工作台一键重建切换桌面物体配置",
+    "顶视与腕部双相机清晰覆盖抓取区与目标篮"
+  ],
   "assets_root": "nerv-assets",
   "supports": {
     "arm-lerobot-so101": "build/so101-pick-place.xml"

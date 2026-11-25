@@ -3,6 +3,22 @@
   "kind": "sim",
   "engine": "mujoco",
   "label": "SO-101: Five-disk Tower of Hanoi",
+  "label_zh": "SO-101：五层汉诺塔桌面任务",
+  "single_node": true,
+  "max_robots": 1,
+  "cover": "/worlds/so101-hanoi-five/cover.webp",
+  "description": "Fixed-base tabletop manipulation workbench featuring a five-disk Tower of Hanoi puzzle with overhead and wrist cameras for long-horizon planning and precise stacking.",
+  "description_zh": "固定基座机械臂桌面操作台，内置五层汉诺塔圆盘与三根立柱，配备顶视与腕部双相机，适合长程规划与精细抓取堆叠验证。",
+  "highlights": [
+    "Five color-coded disks across three pegs for long-horizon reasoning",
+    "Dual overhead and wrist RGB views plus third-person chase camera",
+    "Single-node deterministic reset for repeatable tabletop benchmarks"
+  ],
+  "highlights_zh": [
+    "三柱五层分色圆盘，面向长程任务规划与精准堆叠",
+    "顶视、腕部双相机与第三人称追踪视角协同观测",
+    "支持一键物理复位，便于重复基准评测"
+  ],
   "assets_root": "nerv-assets",
   "supports": {
     "arm-lerobot-so101": "build/so101-hanoi-five.xml"

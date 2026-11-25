@@ -4,6 +4,19 @@ name: apt
 kind: sim
 engine: mujoco
 label: Manhattan duplex penthouse (nerv-assets apt)
+label_zh: 曼哈顿复式公寓
+max_robots: 4
+cover: /worlds/apt/cover.webp
+description: Two-storey Manhattan duplex penthouse overlooking Central Park with 24 furnished rooms, four time-of-day lighting phases, interactive fixtures, and shared multi-robot physics.
+description_zh: 俯瞰中央公园的双层曼哈顿复式豪宅，包含 24 个精细房间、四时段自然光照、可交互家具与多机器人共享物理舞台，适合多智能体会合与室内导航测试。
+highlights:
+  - 24 furnished rooms across two storeys with Manhattan skyline views
+  - Shared multi-robot physics (up to 4 robots) for multi-agent rendezvous
+  - Time-of-day lighting presets and interactive furniture inspection
+highlights_zh:
+  - 双层 24 个精细房间与中央公园高空窗景
+  - 支持最多 4 台机器人共享同一物理时钟协同测试
+  - 四时段光照预设与可交互家具检查
 assets_root: nerv-assets                               # the nerv-assets submodule = this repository
 explore: .cache/explore/apt/manifest.json
 supports:

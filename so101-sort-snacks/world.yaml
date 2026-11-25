@@ -3,6 +3,22 @@
   "kind": "sim",
   "engine": "mujoco",
   "label": "SO-101: Three snacks into matching baskets",
+  "label_zh": "SO-101：三零食分类分拣",
+  "single_node": true,
+  "max_robots": 1,
+  "cover": "/worlds/so101-sort-snacks/cover.webp",
+  "description": "Multi-object tabletop sorting bench with three configurable item slots (chips, cookies, drink) and matching target baskets for semantic pick-and-sort evaluation.",
+  "description_zh": "多物品桌面语义分拣操作台，提供三组可独立配置的零食槽位与对应目标篮，适合多目标识别、指令理解与连续分拣验证。",
+  "highlights": [
+    "Three independently configurable item slots with matching sorting baskets",
+    "Supports rigid and compliant object swaps via live scene rebuild",
+    "Dual overhead and wrist camera streams for closed-loop manipulation"
+  ],
+  "highlights_zh": [
+    "三组独立可配零食槽位与对应分类目标篮",
+    "支持工作台在线替换刚体/柔性测试物体并重建场景",
+    "顶视与腕部双路视觉流支撑闭环语义分拣"
+  ],
   "assets_root": "nerv-assets",
   "supports": {
     "arm-lerobot-so101": "build/so101-sort-snacks.xml"
