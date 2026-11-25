@@ -1,0 +1,50 @@
+{
+  "name": "city-sandbox",
+  "kind": "sim",
+  "engine": "mujoco",
+  "label": "Virtual City Sandbox (6.0 m x 6.0 m, S2-LeKiwi Smart-City Circuit)",
+  "assets_root": "nerv-assets",
+  "supports": {
+    "mobile-lekiwi": "build/city-sandbox-lekiwi.xml",
+    "mobile-manipulator-lekiwi": "build/city-sandbox-lekiwi-full.xml"
+  },
+  "spawn": {
+    "pos": [
+      0.6,
+      -1.5,
+      0.0
+    ],
+    "yaw_rad": 3.141592653589793
+  },
+  "command": [
+    "nerv-world-ros2",
+    "--host",
+    "{host}",
+    "--port",
+    "{port}",
+    "--world",
+    "city-sandbox",
+    "--configuration",
+    "{configuration}"
+  ],
+  "env": {
+    "AMENT_PREFIX_PATH": "/opt/ros/jazzy",
+    "ROS_DISTRO": "jazzy",
+    "ROS_PYTHON_VERSION": "3",
+    "PYTHONPATH": "/opt/ros/jazzy/lib/python3.12/site-packages",
+    "LD_LIBRARY_PATH": "/opt/ros/jazzy/lib:/opt/ros/jazzy/lib/x86_64-linux-gnu",
+    "ROS_DOMAIN_ID": "${ROS_DOMAIN_ID}"
+  },
+  "ambient": [],
+  "physics": {
+    "dt": 0.002,
+    "realtime_factor": 1.0,
+    "render_width": 640,
+    "render_height": 480,
+    "stream_fps": 15,
+    "third_person": true,
+    "chase_back_m": 0.95,
+    "chase_up_m": 0.55,
+    "chase_min_m": 0.3
+  }
+}

@@ -1,0 +1,824 @@
+<?xml version="1.0" encoding="utf-8"?>
+<robot name="lekiwi_full">
+  <!-- Derived S2-LeKiwi URDF (REP-103: +X fwd, +Y left, +Z up; REP-105: base_footprint -> base_link). Masses & inertias are CAD-volume + vendor-datasheet engineering estimates (pending physical weighing). -->
+  <mujoco>
+    <compiler balanceinertia="false" discardvisual="false" strippath="false" />
+  </mujoco>
+  <material name="pla_white">
+    <color rgba="0.92 0.92 0.90 1.0" />
+  </material>
+  <material name="pla_gray">
+    <color rgba="0.62 0.65 0.68 1.0" />
+  </material>
+  <material name="sts3215_dark">
+    <color rgba="0.12 0.13 0.15 1.0" />
+  </material>
+  <material name="rubber_dark">
+    <color rgba="0.18 0.19 0.21 1.0" />
+  </material>
+  <material name="battery_blue">
+    <color rgba="0.12 0.42 0.82 1.0" />
+  </material>
+  <material name="pcb_green">
+    <color rgba="0.10 0.48 0.24 1.0" />
+  </material>
+  <material name="lidar_dark">
+    <color rgba="0.16 0.18 0.22 1.0" />
+  </material>
+  <material name="estop_red">
+    <color rgba="0.85 0.14 0.14 1.0" />
+  </material>
+  <material name="so101_yellow">
+    <color rgba="1.0 0.82 0.12 1.0" />
+  </material>
+  <link name="base_footprint" />
+  <joint name="base_footprint_to_base_link" type="fixed">
+    <origin xyz="0 0 0.040592" rpy="0 0 0" />
+    <parent link="base_footprint" />
+    <child link="base_link" />
+  </joint>
+  <link name="base_link">
+    <inertial>
+      <origin xyz="-0.013394 0.004601 0.025394" rpy="0 0 0" />
+      <mass value="1.227000" />
+      <inertia ixx="4.00317012e-03" ixy="3.42761683e-05" ixz="2.39469241e-04" iyy="3.01386812e-03" iyz="-4.70581308e-05" izz="6.00780640e-03" />
+    </inertial>
+    <visual name="base_plate_layer1_visual">
+      <origin xyz="0 0 0" rpy="0 0 -1.570796" />
+      <geometry>
+        <mesh filename="meshes/base_plate_layer1.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+      <material name="pla_white" />
+    </visual>
+    <visual name="base_plate_layer2_visual">
+      <origin xyz="0 0 0.0525" rpy="0 0 -1.570796" />
+      <geometry>
+        <mesh filename="meshes/base_plate_layer2.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+      <material name="pla_white" />
+    </visual>
+    <visual name="base_left_wheel_mount_visual">
+      <origin xyz="0.013864 0.071612 0" rpy="1.570796 0 1.047198" />
+      <geometry>
+        <mesh filename="meshes/drive_motor_mount_v2.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+      <material name="pla_gray" />
+    </visual>
+    <visual name="base_left_wheel_servo_visual">
+      <origin xyz="0.049982 0.086671 0.035705" rpy="-0.523599 -1.570796 0" />
+      <geometry>
+        <mesh filename="meshes/sts3215_servo.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+      <material name="sts3215_dark" />
+    </visual>
+    <visual name="base_back_wheel_mount_visual">
+      <origin xyz="-0.06895 -0.0238 0" rpy="1.570796 0 3.141593" />
+      <geometry>
+        <mesh filename="meshes/drive_motor_mount_v2.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+      <material name="pla_gray" />
+    </visual>
+    <visual name="base_back_wheel_servo_visual">
+      <origin xyz="-0.10005 -0.00005 0.035705" rpy="1.570796 -1.570796 0" />
+      <geometry>
+        <mesh filename="meshes/sts3215_servo.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+      <material name="sts3215_dark" />
+    </visual>
+    <visual name="base_right_wheel_mount_visual">
+      <origin xyz="0.055086 -0.047812 0" rpy="1.570796 0 -1.047198" />
+      <geometry>
+        <mesh filename="meshes/drive_motor_mount_v2.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+      <material name="pla_gray" />
+    </visual>
+    <visual name="base_right_wheel_servo_visual">
+      <origin xyz="0.050068 -0.086621 0.035705" rpy="-2.617994 -1.570796 0" />
+      <geometry>
+        <mesh filename="meshes/sts3215_servo.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+      <material name="sts3215_dark" />
+    </visual>
+    <visual name="battery_mount_visual">
+      <origin xyz="-0.02 0.05 0.0035" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/battery_mount.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+      <material name="pla_gray" />
+    </visual>
+    <visual name="battery_3s2p_visual">
+      <origin xyz="-0.02 0.05 0.0255" rpy="0 0 0" />
+      <geometry>
+        <box size="0.056 0.07 0.038" />
+      </geometry>
+      <material name="battery_blue" />
+    </visual>
+    <visual name="servo_controller_mount_visual">
+      <origin xyz="0.06 0 0.006" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/servo_controller_mount.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+      <material name="pla_gray" />
+    </visual>
+    <visual name="servo_controller_pcb_visual">
+      <origin xyz="0.06 0 0.017" rpy="0 0 0" />
+      <geometry>
+        <box size="0.042 0.03 0.012" />
+      </geometry>
+      <material name="pcb_green" />
+    </visual>
+    <visual name="power_distribution_bay_visual">
+      <origin xyz="-0.02 -0.05 0.019" rpy="0 0 0" />
+      <geometry>
+        <box size="0.054 0.05 0.034" />
+      </geometry>
+      <material name="sts3215_dark" />
+    </visual>
+    <visual name="estop_switch_visual">
+      <origin xyz="-0.02 -0.082 0.02" rpy="0 0 0" />
+      <geometry>
+        <box size="0.02 0.014 0.018" />
+      </geometry>
+      <material name="estop_red" />
+    </visual>
+    <visual name="pi_case_bottom_visual">
+      <origin xyz="-0.064 0 0.0525" rpy="0 0 1.570796" />
+      <geometry>
+        <mesh filename="meshes/pi_case_bottom.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+      <material name="sts3215_dark" />
+    </visual>
+    <visual name="pi_case_top_visual">
+      <origin xyz="-0.064 0 0.0815" rpy="3.141593 0 1.570796" />
+      <geometry>
+        <mesh filename="meshes/pi_case_top.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+      <material name="sts3215_dark" />
+    </visual>
+    <collision name="chassis_plates_collision">
+      <origin xyz="0 0 0.02275" rpy="0 0 0" />
+      <geometry>
+        <cylinder radius="0.107000" length="0.059500" />
+      </geometry>
+    </collision>
+    <collision name="pi5_case_collision">
+      <origin xyz="-0.069 0 0.067" rpy="0 0 0" />
+      <geometry>
+        <box size="0.07 0.094 0.029" />
+      </geometry>
+    </collision>
+  </link>
+  <link name="base_left_wheel_link">
+    <inertial>
+      <origin xyz="0 0 0.001265" rpy="0 0 0" />
+      <mass value="0.194000" />
+      <inertia ixx="1.44742896e-04" ixy="3.92352428e-16" ixz="3.28978309e-15" iyy="1.44742895e-04" iyz="8.79199671e-15" izz="2.35925688e-04" />
+    </inertial>
+    <visual name="base_left_wheel_hub_visual">
+      <origin xyz="0 0 0.017462" rpy="3.141593 0 0" />
+      <geometry>
+        <mesh filename="meshes/servo_wheel_hub.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+      <material name="pla_gray" />
+    </visual>
+    <visual name="base_left_wheel_tire_visual">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/omni_wheel_4in.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+      <material name="rubber_dark" />
+    </visual>
+    <collision name="base_left_wheel_collision">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <cylinder radius="0.050797" length="0.038828" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="base_left_wheel" type="continuous">
+    <origin xyz="0.06635 0.114922 0.010205" rpy="1.570796 0 -0.523599" />
+    <parent link="base_link" />
+    <child link="base_left_wheel_link" />
+    <axis xyz="0 0 1" />
+    <limit effort="1.35" velocity="6.00" />
+    <dynamics damping="0.05" friction="0.02" />
+  </joint>
+  <link name="base_back_wheel_link">
+    <inertial>
+      <origin xyz="0 0 0.001265" rpy="0 0 0" />
+      <mass value="0.194000" />
+      <inertia ixx="1.44742896e-04" ixy="3.92352428e-16" ixz="3.28978309e-15" iyy="1.44742895e-04" iyz="8.79199671e-15" izz="2.35925688e-04" />
+    </inertial>
+    <visual name="base_back_wheel_hub_visual">
+      <origin xyz="0 0 0.017462" rpy="3.141593 0 0" />
+      <geometry>
+        <mesh filename="meshes/servo_wheel_hub.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+      <material name="pla_gray" />
+    </visual>
+    <visual name="base_back_wheel_tire_visual">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/omni_wheel_4in.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+      <material name="rubber_dark" />
+    </visual>
+    <collision name="base_back_wheel_collision">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <cylinder radius="0.050797" length="0.038828" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="base_back_wheel" type="continuous">
+    <origin xyz="-0.1327 0 0.010205" rpy="1.570796 0 1.570796" />
+    <parent link="base_link" />
+    <child link="base_back_wheel_link" />
+    <axis xyz="0 0 1" />
+    <limit effort="1.35" velocity="6.00" />
+    <dynamics damping="0.05" friction="0.02" />
+  </joint>
+  <link name="base_right_wheel_link">
+    <inertial>
+      <origin xyz="0 0 0.001265" rpy="0 0 0" />
+      <mass value="0.194000" />
+      <inertia ixx="1.44742896e-04" ixy="3.92352428e-16" ixz="3.28978309e-15" iyy="1.44742895e-04" iyz="8.79199671e-15" izz="2.35925688e-04" />
+    </inertial>
+    <visual name="base_right_wheel_hub_visual">
+      <origin xyz="0 0 0.017462" rpy="3.141593 0 0" />
+      <geometry>
+        <mesh filename="meshes/servo_wheel_hub.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+      <material name="pla_gray" />
+    </visual>
+    <visual name="base_right_wheel_tire_visual">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/omni_wheel_4in.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+      <material name="rubber_dark" />
+    </visual>
+    <collision name="base_right_wheel_collision">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <cylinder radius="0.050797" length="0.038828" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="base_right_wheel" type="continuous">
+    <origin xyz="0.06635 -0.114922 0.010205" rpy="1.570796 0 -2.617994" />
+    <parent link="base_link" />
+    <child link="base_right_wheel_link" />
+    <axis xyz="0 0 1" />
+    <limit effort="1.35" velocity="6.00" />
+    <dynamics damping="0.05" friction="0.02" />
+  </joint>
+  <link name="imu_link">
+    <inertial>
+      <origin xyz="0 0 -0.008333" rpy="0 0 0" />
+      <mass value="0.012000" />
+      <inertia ixx="1.04666667e-06" ixy="0.00000000e+00" ixz="0.00000000e+00" iyy="1.09733333e-06" iyz="0.00000000e+00" izz="8.05333333e-07" />
+    </inertial>
+    <visual name="imu_pcb_visual">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <box size="0.022 0.022 0.006" />
+      </geometry>
+      <material name="pcb_green" />
+    </visual>
+    <visual name="imu_pedestal_visual">
+      <origin xyz="0 0 -0.0125" rpy="0 0 0" />
+      <geometry>
+        <box size="0.02 0.018 0.019" />
+      </geometry>
+      <material name="pla_gray" />
+    </visual>
+    <collision name="imu_collision">
+      <origin xyz="0 0 -0.0095" rpy="0 0 0" />
+      <geometry>
+        <box size="0.022 0.022 0.025" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="base_to_imu_joint" type="fixed">
+    <origin xyz="-0.01 0 0.022" rpy="0 0 0" />
+    <parent link="base_link" />
+    <child link="imu_link" />
+  </joint>
+  <link name="laser_frame">
+    <inertial>
+      <origin xyz="0 0 -0.015" rpy="0 0 0" />
+      <mass value="0.090000" />
+      <inertia ixx="4.03275000e-05" ixy="0.00000000e+00" ixz="0.00000000e+00" iyy="4.03275000e-05" iyz="0.00000000e+00" izz="3.52800000e-05" />
+    </inertial>
+    <visual name="ld19_base_visual">
+      <origin xyz="0 0 -0.017" rpy="0 0 0" />
+      <geometry>
+        <box size="0.046 0.054 0.014" />
+      </geometry>
+      <material name="lidar_dark" />
+    </visual>
+    <visual name="ld19_turret_visual">
+      <origin xyz="0 0 0.0005" rpy="0 0 0" />
+      <geometry>
+        <cylinder radius="0.019300" length="0.021000" />
+      </geometry>
+      <material name="sts3215_dark" />
+    </visual>
+    <visual name="ld19_riser_plate_visual">
+      <origin xyz="0.002 0 -0.026" rpy="0 0 0" />
+      <geometry>
+        <box size="0.056 0.132 0.004" />
+      </geometry>
+      <material name="pla_gray" />
+    </visual>
+    <visual name="ld19_pillar_nn">
+      <origin xyz="-0.016 -0.06 -0.046" rpy="0 0 0" />
+      <geometry>
+        <cylinder radius="0.003500" length="0.036000" />
+      </geometry>
+      <material name="pla_gray" />
+    </visual>
+    <visual name="ld19_pillar_np">
+      <origin xyz="-0.016 0.06 -0.046" rpy="0 0 0" />
+      <geometry>
+        <cylinder radius="0.003500" length="0.036000" />
+      </geometry>
+      <material name="pla_gray" />
+    </visual>
+    <visual name="ld19_pillar_pn">
+      <origin xyz="0.024 -0.06 -0.046" rpy="0 0 0" />
+      <geometry>
+        <cylinder radius="0.003500" length="0.036000" />
+      </geometry>
+      <material name="pla_gray" />
+    </visual>
+    <visual name="ld19_pillar_pp">
+      <origin xyz="0.024 0.06 -0.046" rpy="0 0 0" />
+      <geometry>
+        <cylinder radius="0.003500" length="0.036000" />
+      </geometry>
+      <material name="pla_gray" />
+    </visual>
+    <collision name="ld19_collision">
+      <origin xyz="0 0 -0.0065" rpy="0 0 0" />
+      <geometry>
+        <cylinder radius="0.028000" length="0.035000" />
+      </geometry>
+    </collision>
+    <collision name="ld19_riser_deck_collision">
+      <origin xyz="0.002 0 -0.027" rpy="0 0 0" />
+      <geometry>
+        <box size="0.056 0.132 0.006" />
+      </geometry>
+    </collision>
+    <collision name="ld19_riser_leg_left_collision">
+      <origin xyz="0.004 0.06 -0.047" rpy="0 0 0" />
+      <geometry>
+        <box size="0.048 0.009 0.034" />
+      </geometry>
+    </collision>
+    <collision name="ld19_riser_leg_right_collision">
+      <origin xyz="0.004 -0.06 -0.047" rpy="0 0 0" />
+      <geometry>
+        <box size="0.048 0.009 0.034" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="base_to_lidar_joint" type="fixed">
+    <origin xyz="-0.064 0 0.1165" rpy="0 0 0" />
+    <parent link="base_link" />
+    <child link="laser_frame" />
+  </joint>
+  <link name="front_camera_link">
+    <inertial>
+      <origin xyz="-0.006 0 0" rpy="0 0 0" />
+      <mass value="0.035000" />
+      <inertia ixx="8.42333333e-06" ixy="0.00000000e+00" ixz="0.00000000e+00" iyy="5.89166667e-06" iyz="0.00000000e+00" izz="5.89166667e-06" />
+    </inertial>
+    <visual name="front_camera_board_visual">
+      <origin xyz="-0.008 0 0" rpy="0 0 0" />
+      <geometry>
+        <box size="0.012 0.038 0.038" />
+      </geometry>
+      <material name="pcb_green" />
+    </visual>
+    <visual name="front_camera_lens_visual">
+      <origin xyz="0.004 0 0" rpy="0 1.570796 0" />
+      <geometry>
+        <cylinder radius="0.008000" length="0.014000" />
+      </geometry>
+      <material name="sts3215_dark" />
+    </visual>
+    <visual name="front_camera_bracket_visual">
+      <origin xyz="-0.01 0 -0.0205" rpy="0 0 0" />
+      <geometry>
+        <box size="0.014 0.028 0.005" />
+      </geometry>
+      <material name="pla_gray" />
+    </visual>
+    <collision name="front_camera_collision">
+      <origin xyz="-0.004 0 0" rpy="0 0 0" />
+      <geometry>
+        <box size="0.024 0.038 0.038" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="base_to_front_camera_joint" type="fixed">
+    <origin xyz="0.111 0 0.0225" rpy="0 0.139626 0" />
+    <parent link="base_link" />
+    <child link="front_camera_link" />
+  </joint>
+  <link name="front_camera_optical_frame" />
+  <joint name="front_camera_optical_joint" type="fixed">
+    <origin xyz="0 0 0" rpy="-1.570796 0 -1.570796" />
+    <parent link="front_camera_link" />
+    <child link="front_camera_optical_frame" />
+  </joint>
+  <joint name="base_to_arm_base_joint" type="fixed">
+    <origin xyz="0.03894 0 0.0549" rpy="0 0 0" />
+    <parent link="base_link" />
+    <child link="arm_base_link" />
+  </joint>
+  <link name="arm_base_link">
+    <inertial>
+      <origin xyz="0.0137179 -5.19711e-05 0.0334843" rpy="0 0 0" />
+      <mass value="0.147" />
+      <inertia ixx="0.000114686" ixy="-4.59787e-07" ixz="4.97151e-06" iyy="0.000136117" iyz="9.75275e-08" izz="0.000130364" />
+    </inertial>
+    <visual name="arm_base_link_visual_0">
+      <origin xyz="-0.00636471 -9.94414e-05 -0.0024" rpy="1.5708 -1.67685e-15 1.5708" />
+      <geometry>
+        <mesh filename="meshes/so101/base_motor_holder_so101_v1.stl" />
+      </geometry>
+      <material name="so101_yellow" />
+    </visual>
+    <visual name="arm_base_link_visual_1">
+      <origin xyz="-0.00636471 -8.97657e-09 -0.0024" rpy="1.5708 -2.78073e-29 1.5708" />
+      <geometry>
+        <mesh filename="meshes/so101/base_so101_v2.stl" />
+      </geometry>
+      <material name="so101_yellow" />
+    </visual>
+    <visual name="arm_base_link_visual_2">
+      <origin xyz="0.0263353 -8.97657e-09 0.0437" rpy="-8.21148e-16 7.84513e-18 1.249e-15" />
+      <geometry>
+        <mesh filename="meshes/so101/sts3215_03a_v1.stl" />
+      </geometry>
+      <material name="sts3215_dark" />
+    </visual>
+    <visual name="arm_base_link_visual_3">
+      <origin xyz="-0.0309827 -0.000199441 0.0474" rpy="1.5708 -1.35493e-14 1.5708" />
+      <geometry>
+        <mesh filename="meshes/so101/waveshare_mounting_plate_so101_v2.stl" />
+      </geometry>
+      <material name="so101_yellow" />
+    </visual>
+    <collision name="arm_base_flange_col">
+      <origin xyz="0.02 0 0.008" rpy="0 0 0" />
+      <geometry>
+        <box size="0.086 0.11 0.02" />
+      </geometry>
+    </collision>
+    <collision name="arm_base_turret_col">
+      <origin xyz="0.013 0 0.044" rpy="0 0 0" />
+      <geometry>
+        <box size="0.086 0.052 0.05" />
+      </geometry>
+    </collision>
+  </link>
+  <link name="arm_shoulder_link">
+    <inertial>
+      <origin xyz="-0.0307604 -1.66727e-05 -0.0252713" rpy="0 0 0" />
+      <mass value="0.100006" />
+      <inertia ixx="8.3759e-05" ixy="7.55525e-08" ixz="-1.16342e-06" iyy="8.10403e-05" iyz="1.54663e-07" izz="2.39783e-05" />
+    </inertial>
+    <visual name="arm_shoulder_link_visual_0">
+      <origin xyz="-0.0303992 0.000422241 -0.0417" rpy="1.5708 1.5708 0" />
+      <geometry>
+        <mesh filename="meshes/so101/sts3215_03a_v1.stl" />
+      </geometry>
+      <material name="sts3215_dark" />
+    </visual>
+    <visual name="arm_shoulder_link_visual_1">
+      <origin xyz="-0.0675992 -0.000177759 0.0158499" rpy="1.5708 -1.5708 0" />
+      <geometry>
+        <mesh filename="meshes/so101/motor_holder_so101_base_v1.stl" />
+      </geometry>
+      <material name="so101_yellow" />
+    </visual>
+    <visual name="arm_shoulder_link_visual_2">
+      <origin xyz="0.0122008 2.22413e-05 0.0464" rpy="-1.5708 2.35221e-33 0" />
+      <geometry>
+        <mesh filename="meshes/so101/rotation_pitch_so101_v1.stl" />
+      </geometry>
+      <material name="so101_yellow" />
+    </visual>
+    <collision name="arm_shoulder_servo_col">
+      <origin xyz="-0.0304 0 -0.0417" rpy="0 0 0" />
+      <geometry>
+        <box size="0.026 0.04 0.046" />
+      </geometry>
+    </collision>
+    <collision name="arm_shoulder_bracket_col">
+      <origin xyz="-0.02 0 -0.002" rpy="0 0 0" />
+      <geometry>
+        <box size="0.056 0.048 0.056" />
+      </geometry>
+    </collision>
+  </link>
+  <link name="arm_upper_arm_link">
+    <inertial>
+      <origin xyz="-0.0898471 -0.00838224 0.0184089" rpy="0 0 0" />
+      <mass value="0.103" />
+      <inertia ixx="4.08002e-05" ixy="-1.97819e-05" ixz="-4.03016e-08" iyy="0.000147318" iyz="8.97326e-09" izz="0.000142487" />
+    </inertial>
+    <visual name="arm_upper_arm_link_visual_0">
+      <origin xyz="-0.11257 -0.0155 0.0187" rpy="-3.14159 -5.27356e-16 -1.5708" />
+      <geometry>
+        <mesh filename="meshes/so101/sts3215_03a_v1.stl" />
+      </geometry>
+      <material name="sts3215_dark" />
+    </visual>
+    <visual name="arm_upper_arm_link_visual_1">
+      <origin xyz="-0.065085 0.012 0.0182" rpy="3.14159 0 -1.30911e-30" />
+      <geometry>
+        <mesh filename="meshes/so101/upper_arm_so101_v1.stl" />
+      </geometry>
+      <material name="so101_yellow" />
+    </visual>
+    <collision name="arm_upper_arm_spar_col">
+      <origin xyz="-0.06 0 0.02" rpy="0 0 0" />
+      <geometry>
+        <box size="0.13 0.024 0.056" />
+      </geometry>
+    </collision>
+    <collision name="arm_upper_arm_servo_col">
+      <origin xyz="-0.1126 -0.0155 0.0183" rpy="0 0 0" />
+      <geometry>
+        <box size="0.026 0.046 0.04" />
+      </geometry>
+    </collision>
+  </link>
+  <link name="arm_lower_arm_link">
+    <inertial>
+      <origin xyz="-0.0980701 0.00324376 0.0182831" rpy="0 0 0" />
+      <mass value="0.104" />
+      <inertia ixx="2.87438e-05" ixy="7.41152e-06" ixz="1.26409e-06" iyy="0.000159844" iyz="-4.90188e-08" izz="0.00014529" />
+    </inertial>
+    <visual name="arm_lower_arm_link_visual_0">
+      <origin xyz="-0.0648499 -0.032 0.0182" rpy="3.14159 0 6.67202e-31" />
+      <geometry>
+        <mesh filename="meshes/so101/under_arm_so101_v1.stl" />
+      </geometry>
+      <material name="so101_yellow" />
+    </visual>
+    <visual name="arm_lower_arm_link_visual_1">
+      <origin xyz="-0.0648499 -0.032 0.018" rpy="-3.14159 -2.55351e-15 -1.83387e-30" />
+      <geometry>
+        <mesh filename="meshes/so101/motor_holder_so101_wrist_v1.stl" />
+      </geometry>
+      <material name="so101_yellow" />
+    </visual>
+    <visual name="arm_lower_arm_link_visual_2">
+      <origin xyz="-0.1224 0.0052 0.0187" rpy="-3.14159 -7.88861e-31 -3.14159" />
+      <geometry>
+        <mesh filename="meshes/so101/sts3215_03a_v1.stl" />
+      </geometry>
+      <material name="sts3215_dark" />
+    </visual>
+    <collision name="arm_lower_arm_spar_col">
+      <origin xyz="-0.058 0 0.02" rpy="0 0 0" />
+      <geometry>
+        <box size="0.124 0.024 0.052" />
+      </geometry>
+    </collision>
+    <collision name="arm_lower_arm_servo_col">
+      <origin xyz="-0.1224 0.0052 0.0183" rpy="0 0 0" />
+      <geometry>
+        <box size="0.046 0.03 0.04" />
+      </geometry>
+    </collision>
+  </link>
+  <link name="arm_wrist_link">
+    <inertial>
+      <origin xyz="-0.000103312 -0.0386143 0.0281156" rpy="0 0 0" />
+      <mass value="0.079" />
+      <inertia ixx="3.68263e-05" ixy="1.7893e-08" ixz="-5.28128e-08" iyy="2.5391e-05" iyz="3.6412e-06" izz="2.1e-05" />
+    </inertial>
+    <visual name="arm_wrist_link_visual_0">
+      <origin xyz="8.32667e-17 -0.0424 0.0306" rpy="1.5708 1.5708 0" />
+      <geometry>
+        <mesh filename="meshes/so101/sts3215_03a_no_horn_v1.stl" />
+      </geometry>
+      <material name="sts3215_dark" />
+    </visual>
+    <visual name="arm_wrist_link_visual_1">
+      <origin xyz="0 -0.028 0.0181" rpy="-1.5708 -1.5708 0" />
+      <geometry>
+        <mesh filename="meshes/so101/wrist_roll_pitch_so101_v2.stl" />
+      </geometry>
+      <material name="so101_yellow" />
+    </visual>
+    <collision name="arm_wrist_servo_col">
+      <origin xyz="0 -0.0428 0.0306" rpy="0 0 0" />
+      <geometry>
+        <box size="0.026 0.04 0.046" />
+      </geometry>
+    </collision>
+    <collision name="arm_wrist_bracket_col">
+      <origin xyz="-0.002 -0.024 0.02" rpy="0 0 0" />
+      <geometry>
+        <box size="0.032 0.064 0.048" />
+      </geometry>
+    </collision>
+  </link>
+  <link name="arm_gripper_link">
+    <inertial>
+      <origin xyz="0.000213627 0.000245138 -0.025187" rpy="0 0 0" />
+      <mass value="0.087" />
+      <inertia ixx="2.75087e-05" ixy="-3.35241e-07" ixz="-5.7352e-06" iyy="4.33657e-05" iyz="-5.17847e-08" izz="3.45059e-05" />
+    </inertial>
+    <visual name="arm_gripper_link_visual_0">
+      <origin xyz="0.0077 0.0001 -0.0234" rpy="-1.5708 -5.19179e-17 -1.66533e-16" />
+      <geometry>
+        <mesh filename="meshes/so101/sts3215_03a_v1.stl" />
+      </geometry>
+      <material name="sts3215_dark" />
+    </visual>
+    <visual name="arm_gripper_link_visual_1">
+      <origin xyz="8.32667e-17 -0.000218214 0.000949706" rpy="-3.14159 -5.55112e-17 0" />
+      <geometry>
+        <mesh filename="meshes/so101/wrist_roll_follower_so101_v1.stl" />
+      </geometry>
+      <material name="so101_yellow" />
+    </visual>
+    <visual name="wrist_camera_bracket_visual">
+      <origin xyz="-0.003 0.034 -0.036" rpy="0 0 0" />
+      <geometry>
+        <box size="0.02 0.022 0.014" />
+      </geometry>
+      <material name="pla_gray" />
+    </visual>
+    <collision name="fixed_jaw_housing_col">
+      <origin xyz="-0.0025 0 -0.018" rpy="0 0 0" />
+      <geometry>
+        <box size="0.065 0.04 0.038" />
+      </geometry>
+    </collision>
+    <collision name="fixed_jaw_base_col">
+      <origin xyz="-0.024 0 -0.045" rpy="0 0 0" />
+      <geometry>
+        <box size="0.02 0.028 0.016" />
+      </geometry>
+    </collision>
+    <collision name="fixed_jaw_seg1_col">
+      <origin xyz="-0.023 0 -0.062" rpy="0 0 0" />
+      <geometry>
+        <box size="0.02 0.02 0.02" />
+      </geometry>
+    </collision>
+    <collision name="fixed_jaw_seg2_col">
+      <origin xyz="-0.018 0 -0.08" rpy="0 0 0" />
+      <geometry>
+        <box size="0.014 0.016 0.018" />
+      </geometry>
+    </collision>
+    <collision name="fixed_jaw_tip_col">
+      <origin xyz="-0.013 0 -0.0965" rpy="0 0 0" />
+      <geometry>
+        <box size="0.01 0.012 0.016" />
+      </geometry>
+    </collision>
+  </link>
+  <link name="arm_gripper_frame_link" />
+  <link name="arm_moving_jaw_so101_v1_link">
+    <inertial>
+      <origin xyz="-0.00157495 -0.0300244 0.0192755" rpy="0 0 0" />
+      <mass value="0.012" />
+      <inertia ixx="6.61427e-06" ixy="-3.19807e-07" ixz="-5.90717e-09" iyy="1.89032e-06" iyz="-1.09945e-07" izz="5.28738e-06" />
+    </inertial>
+    <visual name="arm_moving_jaw_so101_v1_link_visual_0">
+      <origin xyz="-5.55112e-17 -5.55112e-17 0.0189" rpy="9.53145e-17 6.93889e-18 1.24077e-24" />
+      <geometry>
+        <mesh filename="meshes/so101/moving_jaw_so101_v1.stl" />
+      </geometry>
+      <material name="so101_yellow" />
+    </visual>
+    <collision name="moving_jaw_hub_col">
+      <origin xyz="0 -0.008 0.019" rpy="0 0 0" />
+      <geometry>
+        <box size="0.02 0.032 0.04" />
+      </geometry>
+    </collision>
+    <collision name="moving_jaw_seg1_col">
+      <origin xyz="-0.001 -0.038 0.019" rpy="0 0 0" />
+      <geometry>
+        <box size="0.014 0.028 0.018" />
+      </geometry>
+    </collision>
+    <collision name="moving_jaw_seg2_col">
+      <origin xyz="-0.004 -0.062 0.019" rpy="0 0 0" />
+      <geometry>
+        <box size="0.012 0.024 0.015" />
+      </geometry>
+    </collision>
+    <collision name="moving_jaw_tip_col">
+      <origin xyz="-0.0085 -0.076 0.019" rpy="0 0 0" />
+      <geometry>
+        <box size="0.008 0.012 0.011" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="arm_shoulder_pan" type="revolute">
+    <origin xyz="0.0388353 -8.97657e-09 0.0624" rpy="3.14159 4.18253e-17 -3.14159" />
+    <parent link="arm_base_link" />
+    <child link="arm_shoulder_link" />
+    <axis xyz="0 0 1" />
+    <limit lower="-1.91986" upper="1.91986" effort="1.35" velocity="4.50" />
+    <dynamics damping="0.10" friction="0.05" />
+  </joint>
+  <joint name="arm_shoulder_lift" type="revolute">
+    <origin xyz="-0.0303992 -0.0182778 -0.0542" rpy="-1.5708 -1.5708 0" />
+    <parent link="arm_shoulder_link" />
+    <child link="arm_upper_arm_link" />
+    <axis xyz="0 0 1" />
+    <limit lower="-1.74533" upper="1.74533" effort="1.35" velocity="4.50" />
+    <dynamics damping="0.10" friction="0.05" />
+  </joint>
+  <joint name="arm_elbow_flex" type="revolute">
+    <origin xyz="-0.11257 -0.028 1.73763e-16" rpy="-3.63608e-16 8.74301e-16 1.5708" />
+    <parent link="arm_upper_arm_link" />
+    <child link="arm_lower_arm_link" />
+    <axis xyz="0 0 1" />
+    <limit lower="-1.69" upper="1.69" effort="1.35" velocity="4.50" />
+    <dynamics damping="0.10" friction="0.05" />
+  </joint>
+  <joint name="arm_wrist_flex" type="revolute">
+    <origin xyz="-0.1349 0.0052 3.62355e-17" rpy="4.02456e-15 8.67362e-16 -1.5708" />
+    <parent link="arm_lower_arm_link" />
+    <child link="arm_wrist_link" />
+    <axis xyz="0 0 1" />
+    <limit lower="-1.65806" upper="1.65806" effort="1.35" velocity="4.50" />
+    <dynamics damping="0.10" friction="0.05" />
+  </joint>
+  <joint name="arm_wrist_roll" type="revolute">
+    <origin xyz="5.55112e-17 -0.0611 0.0181" rpy="1.5708 0.0486795 3.14159" />
+    <parent link="arm_wrist_link" />
+    <child link="arm_gripper_link" />
+    <axis xyz="0 0 1" />
+    <limit lower="-2.74385" upper="2.84121" effort="1.35" velocity="4.50" />
+    <dynamics damping="0.10" friction="0.05" />
+  </joint>
+  <joint name="arm_gripper" type="revolute">
+    <origin xyz="0.0202 0.0188 -0.0234" rpy="1.5708 -5.24284e-08 -1.41553e-15" />
+    <parent link="arm_gripper_link" />
+    <child link="arm_moving_jaw_so101_v1_link" />
+    <axis xyz="0 0 1" />
+    <limit lower="-0.174533" upper="1.74533" effort="1.35" velocity="4.50" />
+    <dynamics damping="0.10" friction="0.05" />
+  </joint>
+  <joint name="arm_gripper_frame_joint" type="fixed">
+    <origin xyz="-0.0079 -0.000218 -0.098127" rpy="0 3.141593 0" />
+    <parent link="arm_gripper_link" />
+    <child link="arm_gripper_frame_link" />
+  </joint>
+  <link name="wrist_camera_link">
+    <inertial>
+      <origin xyz="-0.005 0 0" rpy="0 0 0" />
+      <mass value="0.035000" />
+      <inertia ixx="7.56000000e-06" ixy="0.00000000e+00" ixz="0.00000000e+00" iyy="5.19166667e-06" iyz="0.00000000e+00" izz="5.19166667e-06" />
+    </inertial>
+    <visual name="wrist_camera_board_visual">
+      <origin xyz="-0.006 0 0" rpy="0 0 0" />
+      <geometry>
+        <box size="0.01 0.034 0.034" />
+      </geometry>
+      <material name="pcb_green" />
+    </visual>
+    <visual name="wrist_camera_lens_visual">
+      <origin xyz="0.004 0 0" rpy="0 1.570796 0" />
+      <geometry>
+        <cylinder radius="0.007000" length="0.012000" />
+      </geometry>
+      <material name="sts3215_dark" />
+    </visual>
+    <collision name="wrist_camera_collision">
+      <origin xyz="-0.003 0 0" rpy="0 0 0" />
+      <geometry>
+        <box size="0.02 0.036 0.036" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="arm_gripper_to_wrist_camera_joint" type="fixed">
+    <origin xyz="-0.003 0.052 -0.048" rpy="-1.570796 1.117011 -1.570796" />
+    <parent link="arm_gripper_link" />
+    <child link="wrist_camera_link" />
+  </joint>
+  <link name="wrist_camera_optical_frame" />
+  <joint name="wrist_camera_optical_joint" type="fixed">
+    <origin xyz="0 0 0" rpy="-1.570796 0 -1.570796" />
+    <parent link="wrist_camera_link" />
+    <child link="wrist_camera_optical_frame" />
+  </joint>
+</robot>

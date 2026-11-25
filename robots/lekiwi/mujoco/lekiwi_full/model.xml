@@ -1,0 +1,601 @@
+<?xml version="1.0" encoding="utf-8"?>
+<mujoco model="lekiwi_full">
+  <!-- Pure reusable MuJoCo MJCF for S2-LeKiwi (+X forward, +Y left, +Z up; z_min=0 at wheel contact). Includes 20 staggered dual-row passive omni-wheel rollers per wheel (60 total) for genuine holonomic physics. No floor/lights/freejoint baked in; attach via MjSpec and add_freejoint() in simulation scenes. -->
+  <compiler angle="radian" meshdir="meshes" autolimits="true" />
+  <default>
+    <default class="lekiwi_full">
+      <joint damping="0.05" armature="0.002" frictionloss="0.01" />
+      <default class="visual">
+        <geom group="2" type="mesh" contype="0" conaffinity="0" density="0" mass="0" />
+      </default>
+      <default class="collision">
+        <geom group="3" contype="1" conaffinity="1" condim="3" density="0" mass="0" friction="0.8 0.01 0.001" solref="0.005 1" solimp="0.95 0.99 0.001" rgba="0.20 0.75 0.35 0.45" />
+      </default>
+      <default class="collision_gripper">
+        <geom group="3" contype="1" conaffinity="1" condim="4" density="0" mass="0" friction="1.2 0.01 0.001" solref="0.005 1" solimp="0.95 0.99 0.001" rgba="0.95 0.35 0.15 0.55" />
+      </default>
+      <default class="omni_roller">
+        <joint type="hinge" damping="0.0002" armature="0.00001" frictionloss="0.0001" />
+        <geom group="3" type="capsule" contype="1" conaffinity="1" condim="3" friction="1.0 0.005 0.0001" solref="0.005 1" solimp="0.95 0.99 0.001" rgba="0.25 0.55 0.90 0.50" />
+      </default>
+      <default class="wheel_drive">
+        <joint type="hinge" damping="0.05" armature="0.015" frictionloss="0.01" />
+      </default>
+      <default class="sts3215_arm">
+        <joint type="hinge" damping="0.30" frictionloss="0.035" armature="0.020" />
+        <position kp="120" kv="2.0" forcerange="-1.35 1.35" />
+      </default>
+    </default>
+  </default>
+  <asset>
+    <material name="pla_white" rgba="0.92 0.92 0.90 1" roughness="0.55" metallic="0.0" />
+    <material name="pla_gray" rgba="0.62 0.65 0.68 1" roughness="0.55" metallic="0.0" />
+    <material name="sts3215_dark" rgba="0.12 0.13 0.15 1" roughness="0.45" metallic="0.05" />
+    <material name="rubber_dark" rgba="0.18 0.19 0.21 1" roughness="0.85" metallic="0.0" />
+    <material name="battery_blue" rgba="0.12 0.42 0.82 1" roughness="0.40" metallic="0.0" />
+    <material name="pcb_green" rgba="0.10 0.48 0.24 1" roughness="0.35" metallic="0.1" />
+    <material name="lidar_dark" rgba="0.16 0.18 0.22 1" roughness="0.40" metallic="0.1" />
+    <material name="estop_red" rgba="0.85 0.14 0.14 1" roughness="0.35" metallic="0.0" />
+    <material name="so101_yellow" rgba="1.0 0.82 0.12 1" roughness="0.50" metallic="0.0" />
+    <mesh name="base_plate_layer1" file="base_plate_layer1.stl" scale="0.001 0.001 0.001" inertia="shell" />
+    <mesh name="base_plate_layer2" file="base_plate_layer2.stl" scale="0.001 0.001 0.001" inertia="shell" />
+    <mesh name="drive_motor_mount_v2" file="drive_motor_mount_v2.stl" scale="0.001 0.001 0.001" inertia="shell" />
+    <mesh name="servo_wheel_hub" file="servo_wheel_hub.stl" scale="0.001 0.001 0.001" inertia="shell" />
+    <mesh name="servo_controller_mount" file="servo_controller_mount.stl" scale="0.001 0.001 0.001" inertia="shell" />
+    <mesh name="battery_mount" file="battery_mount.stl" scale="0.001 0.001 0.001" inertia="shell" />
+    <mesh name="pi_case_bottom" file="pi_case_bottom.stl" scale="0.001 0.001 0.001" inertia="shell" />
+    <mesh name="pi_case_top" file="pi_case_top.stl" scale="0.001 0.001 0.001" inertia="shell" />
+    <mesh name="sts3215_servo" file="sts3215_servo.stl" scale="0.001 0.001 0.001" inertia="shell" />
+    <mesh name="omni_wheel_4in" file="omni_wheel_4in.stl" scale="0.001 0.001 0.001" inertia="shell" />
+    <mesh name="so101_base_motor_holder_so101_v1" file="so101/base_motor_holder_so101_v1.stl" inertia="shell" />
+    <mesh name="so101_base_so101_v2" file="so101/base_so101_v2.stl" inertia="shell" />
+    <mesh name="so101_motor_holder_so101_base_v1" file="so101/motor_holder_so101_base_v1.stl" inertia="shell" />
+    <mesh name="so101_motor_holder_so101_wrist_v1" file="so101/motor_holder_so101_wrist_v1.stl" inertia="shell" />
+    <mesh name="so101_moving_jaw_so101_v1" file="so101/moving_jaw_so101_v1.stl" inertia="shell" />
+    <mesh name="so101_rotation_pitch_so101_v1" file="so101/rotation_pitch_so101_v1.stl" inertia="shell" />
+    <mesh name="so101_sts3215_03a_no_horn_v1" file="so101/sts3215_03a_no_horn_v1.stl" inertia="shell" />
+    <mesh name="so101_sts3215_03a_v1" file="so101/sts3215_03a_v1.stl" inertia="shell" />
+    <mesh name="so101_under_arm_so101_v1" file="so101/under_arm_so101_v1.stl" inertia="shell" />
+    <mesh name="so101_upper_arm_so101_v1" file="so101/upper_arm_so101_v1.stl" inertia="shell" />
+    <mesh name="so101_waveshare_mounting_plate_so101_v2" file="so101/waveshare_mounting_plate_so101_v2.stl" inertia="shell" />
+    <mesh name="so101_wrist_roll_follower_so101_v1" file="so101/wrist_roll_follower_so101_v1.stl" inertia="shell" />
+    <mesh name="so101_wrist_roll_pitch_so101_v2" file="so101/wrist_roll_pitch_so101_v2.stl" inertia="shell" />
+  </asset>
+  <worldbody>
+    <body name="lekiwi_full" childclass="lekiwi_full">
+      <inertial pos="-0.013663 0.004139 0.070852" quat="0.072453 0.788182 -0.603233 -0.098134" mass="1.364000" diaginertia="0.00426364 0.00440822 0.0069221" />
+      <geom name="base_plate_layer1_visual" class="visual" mesh="base_plate_layer1" pos="0 0 0.040592" quat="0.707107 0 0 -0.707107" material="pla_white" />
+      <geom name="base_plate_layer2_visual" class="visual" mesh="base_plate_layer2" pos="0 0 0.093092" quat="0.707107 0 0 -0.707107" material="pla_white" />
+      <geom name="base_left_wheel_mount_visual" class="visual" mesh="drive_motor_mount_v2" pos="0.013864 0.071612 0.040592" quat="0.612372 0.612372 0.353553 0.353553" material="pla_gray" />
+      <geom name="base_left_wheel_servo_visual" class="visual" mesh="sts3215_servo" pos="0.049982 0.086671 0.076297" quat="-0.683013 0.183013 0.683013 0.183013" material="sts3215_dark" />
+      <geom name="base_back_wheel_mount_visual" class="visual" mesh="drive_motor_mount_v2" pos="-0.06895 -0.0238 0.040592" quat="0 0 0.707107 0.707107" material="pla_gray" />
+      <geom name="base_back_wheel_servo_visual" class="visual" mesh="sts3215_servo" pos="-0.10005 -0.00005 0.076297" quat="0.5 0.5 -0.5 0.5" material="sts3215_dark" />
+      <geom name="base_right_wheel_mount_visual" class="visual" mesh="drive_motor_mount_v2" pos="0.055086 -0.047812 0.040592" quat="0.612372 0.612372 -0.353553 -0.353553" material="pla_gray" />
+      <geom name="base_right_wheel_servo_visual" class="visual" mesh="sts3215_servo" pos="0.050068 -0.086621 0.076297" quat="-0.183013 0.683013 0.183013 0.683013" material="sts3215_dark" />
+      <geom name="battery_mount_visual" class="visual" mesh="battery_mount" pos="-0.02 0.05 0.044092" quat="1 0 0 0" material="pla_gray" />
+      <geom name="battery_3s2p_visual" class="visual" type="box" pos="-0.02 0.05 0.066092" size="0.028 0.035 0.019" material="battery_blue" />
+      <geom name="servo_controller_mount_visual" class="visual" mesh="servo_controller_mount" pos="0.06 0 0.046592" quat="1 0 0 0" material="pla_gray" />
+      <geom name="servo_controller_pcb_visual" class="visual" type="box" pos="0.06 0 0.057592" size="0.021 0.015 0.006" material="pcb_green" />
+      <geom name="power_distribution_bay_visual" class="visual" type="box" pos="-0.02 -0.05 0.059592" size="0.027 0.025 0.017" material="sts3215_dark" />
+      <geom name="estop_switch_visual" class="visual" type="box" pos="-0.02 -0.082 0.060592" size="0.01 0.007 0.009" material="estop_red" />
+      <geom name="pi_case_bottom_visual" class="visual" mesh="pi_case_bottom" pos="-0.064 0 0.093092" quat="0.707107 0 0 0.707107" material="sts3215_dark" />
+      <geom name="pi_case_top_visual" class="visual" mesh="pi_case_top" pos="-0.064 0 0.122092" quat="0 0.707107 0.707107 0" material="sts3215_dark" />
+      <geom name="imu_pcb_visual" class="visual" type="box" pos="-0.01 0 0.062592" size="0.011 0.011 0.003" material="pcb_green" />
+      <geom name="imu_pedestal_visual" class="visual" type="box" pos="-0.01 0 0.050092" size="0.01 0.009 0.0095" material="pla_gray" />
+      <geom name="ld19_base_visual" class="visual" type="box" pos="-0.064 0 0.140092" size="0.023 0.027 0.007" material="lidar_dark" />
+      <geom name="ld19_turret_visual" class="visual" type="cylinder" pos="-0.064 0 0.157592" size="0.0193 0.0105" material="sts3215_dark" />
+      <geom name="ld19_riser_plate_visual" class="visual" type="box" pos="-0.062 0 0.131092" size="0.028 0.066 0.002" material="pla_gray" />
+      <geom name="ld19_pillar_nn_visual" class="visual" type="cylinder" pos="-0.08 -0.06 0.111092" size="0.0035 0.018" material="pla_gray" />
+      <geom name="ld19_pillar_np_visual" class="visual" type="cylinder" pos="-0.08 0.06 0.111092" size="0.0035 0.018" material="pla_gray" />
+      <geom name="ld19_pillar_pn_visual" class="visual" type="cylinder" pos="-0.04 -0.06 0.111092" size="0.0035 0.018" material="pla_gray" />
+      <geom name="ld19_pillar_pp_visual" class="visual" type="cylinder" pos="-0.04 0.06 0.111092" size="0.0035 0.018" material="pla_gray" />
+      <geom name="front_camera_board_visual" class="visual" type="box" pos="0.103078 0 0.064205" size="0.006 0.019 0.019" material="pcb_green" quat="0.997564 0 0.069756 0" />
+      <geom name="front_camera_lens_visual" class="visual" type="cylinder" pos="0.114961 0 0.062535" size="0.008 0.007" material="sts3215_dark" quat="0.656059 0 0.75471 0" />
+      <geom name="front_camera_bracket_visual" class="visual" type="box" pos="0.098244 0 0.044183" size="0.007 0.014 0.0025" material="pla_gray" quat="0.997564 0 0.069756 0" />
+      <geom name="chassis_plates_col" class="collision" type="cylinder" pos="0 0 0.063342" size="0.107 0.02975" />
+      <geom name="pi5_case_col" class="collision" type="box" pos="-0.069 0 0.107592" size="0.035 0.047 0.0145" />
+      <geom name="ld19_riser_deck_col" class="collision" type="box" pos="-0.062 0 0.130092" size="0.028 0.066 0.003" />
+      <geom name="ld19_riser_leg_left_col" class="collision" type="box" pos="-0.06 0.06 0.110092" size="0.024 0.0045 0.017" />
+      <geom name="ld19_riser_leg_right_col" class="collision" type="box" pos="-0.06 -0.06 0.110092" size="0.024 0.0045 0.017" />
+      <geom name="ld19_col" class="collision" type="cylinder" pos="-0.064 0 0.150592" size="0.028 0.0175" />
+      <geom name="front_camera_col" class="collision" type="box" pos="0.107039 0 0.063649" quat="0.997564 0 0.069756 0" size="0.012 0.019 0.019" />
+      <site name="base_link_site" group="4" type="sphere" pos="0 0 0.040592" size="0.006" rgba="0.15 0.80 0.85 0.40" />
+      <site name="imu_site" group="4" type="box" pos="-0.01 0 0.062592" size="0.010 0.010 0.003" rgba="0.15 0.80 0.85 0.40" />
+      <site name="lidar_site" group="4" type="cylinder" pos="-0.064 0 0.157092" size="0.020 0.003" rgba="0.95 0.25 0.25 0.35" />
+      <site name="front_camera_site" group="4" type="box" pos="0.111 0 0.063092" quat="0.997564 0 0.069756 0" size="0.006 0.012 0.010" rgba="0.95 0.25 0.25 0.35" />
+      <camera name="front_camera" pos="0.111 0 0.063092" quat="-0.53366 -0.463904 0.463904 0.53366" fovy="65" />
+      <body name="base_left_wheel_link" pos="0.06635 0.114922 0.050797" quat="0.683013 0.683013 -0.183013 -0.183013">
+        <joint name="base_left_wheel" class="wheel_drive" axis="0 0 1" />
+        <inertial pos="0 0 0.001831" quat="0.707414 0 0 -0.706799" mass="0.134000" diaginertia="0.0000832 0.0000832 0.00012584" />
+        <geom name="base_left_wheel_hub_visual" class="visual" mesh="servo_wheel_hub" pos="0 0 0.017462" quat="0 1 0 0" material="pla_gray" />
+        <geom name="base_left_wheel_tire_visual" class="visual" mesh="omni_wheel_4in" pos="0 0 0" quat="1 0 0 0" material="rubber_dark" />
+        <body name="base_left_wheel_roller_00" pos="0.042297 0 -0.0095" quat="0 0 0.707107 0.707107">
+          <joint name="base_left_wheel_roller_00_joint" class="omni_roller" axis="0 0 1" />
+          <geom name="base_left_wheel_roller_00_col" class="omni_roller" size="0.008500 0.003200" mass="0.003000" />
+        </body>
+        <body name="base_left_wheel_roller_01" pos="0.034219 0.024862 -0.0095" quat="-0.218508 -0.218508 0.672499 0.672499">
+          <joint name="base_left_wheel_roller_01_joint" class="omni_roller" axis="0 0 1" />
+          <geom name="base_left_wheel_roller_01_col" class="omni_roller" size="0.008500 0.003200" mass="0.003000" />
+        </body>
+        <body name="base_left_wheel_roller_02" pos="0.01307 0.040227 -0.0095" quat="-0.415627 -0.415627 0.572061 0.572061">
+          <joint name="base_left_wheel_roller_02_joint" class="omni_roller" axis="0 0 1" />
+          <geom name="base_left_wheel_roller_02_col" class="omni_roller" size="0.008500 0.003200" mass="0.003000" />
+        </body>
+        <body name="base_left_wheel_roller_03" pos="-0.01307 0.040227 -0.0095" quat="0.572061 0.572061 -0.415627 -0.415627">
+          <joint name="base_left_wheel_roller_03_joint" class="omni_roller" axis="0 0 1" />
+          <geom name="base_left_wheel_roller_03_col" class="omni_roller" size="0.008500 0.003200" mass="0.003000" />
+        </body>
+        <body name="base_left_wheel_roller_04" pos="-0.034219 0.024862 -0.0095" quat="0.672499 0.672499 -0.218508 -0.218508">
+          <joint name="base_left_wheel_roller_04_joint" class="omni_roller" axis="0 0 1" />
+          <geom name="base_left_wheel_roller_04_col" class="omni_roller" size="0.008500 0.003200" mass="0.003000" />
+        </body>
+        <body name="base_left_wheel_roller_05" pos="-0.042297 0 -0.0095" quat="0.707107 0.707107 0 0">
+          <joint name="base_left_wheel_roller_05_joint" class="omni_roller" axis="0 0 1" />
+          <geom name="base_left_wheel_roller_05_col" class="omni_roller" size="0.008500 0.003200" mass="0.003000" />
+        </body>
+        <body name="base_left_wheel_roller_06" pos="-0.034219 -0.024862 -0.0095" quat="0.672499 0.672499 0.218508 0.218508">
+          <joint name="base_left_wheel_roller_06_joint" class="omni_roller" axis="0 0 1" />
+          <geom name="base_left_wheel_roller_06_col" class="omni_roller" size="0.008500 0.003200" mass="0.003000" />
+        </body>
+        <body name="base_left_wheel_roller_07" pos="-0.01307 -0.040227 -0.0095" quat="0.572061 0.572061 0.415627 0.415627">
+          <joint name="base_left_wheel_roller_07_joint" class="omni_roller" axis="0 0 1" />
+          <geom name="base_left_wheel_roller_07_col" class="omni_roller" size="0.008500 0.003200" mass="0.003000" />
+        </body>
+        <body name="base_left_wheel_roller_08" pos="0.01307 -0.040227 -0.0095" quat="0.415627 0.415627 0.572061 0.572061">
+          <joint name="base_left_wheel_roller_08_joint" class="omni_roller" axis="0 0 1" />
+          <geom name="base_left_wheel_roller_08_col" class="omni_roller" size="0.008500 0.003200" mass="0.003000" />
+        </body>
+        <body name="base_left_wheel_roller_09" pos="0.034219 -0.024862 -0.0095" quat="0.218508 0.218508 0.672499 0.672499">
+          <joint name="base_left_wheel_roller_09_joint" class="omni_roller" axis="0 0 1" />
+          <geom name="base_left_wheel_roller_09_col" class="omni_roller" size="0.008500 0.003200" mass="0.003000" />
+        </body>
+        <body name="base_left_wheel_roller_10" pos="0.040227 0.01307 0.0095" quat="-0.110616 -0.110616 0.698401 0.698401">
+          <joint name="base_left_wheel_roller_10_joint" class="omni_roller" axis="0 0 1" />
+          <geom name="base_left_wheel_roller_10_col" class="omni_roller" size="0.008500 0.003200" mass="0.003000" />
+        </body>
+        <body name="base_left_wheel_roller_11" pos="0.024862 0.034219 0.0095" quat="-0.32102 -0.32102 0.630037 0.630037">
+          <joint name="base_left_wheel_roller_11_joint" class="omni_roller" axis="0 0 1" />
+          <geom name="base_left_wheel_roller_11_col" class="omni_roller" size="0.008500 0.003200" mass="0.003000" />
+        </body>
+        <body name="base_left_wheel_roller_12" pos="0 0.042297 0.0095" quat="-0.5 -0.5 0.5 0.5">
+          <joint name="base_left_wheel_roller_12_joint" class="omni_roller" axis="0 0 1" />
+          <geom name="base_left_wheel_roller_12_col" class="omni_roller" size="0.008500 0.003200" mass="0.003000" />
+        </body>
+        <body name="base_left_wheel_roller_13" pos="-0.024862 0.034219 0.0095" quat="0.630037 0.630037 -0.32102 -0.32102">
+          <joint name="base_left_wheel_roller_13_joint" class="omni_roller" axis="0 0 1" />
+          <geom name="base_left_wheel_roller_13_col" class="omni_roller" size="0.008500 0.003200" mass="0.003000" />
+        </body>
+        <body name="base_left_wheel_roller_14" pos="-0.040227 0.01307 0.0095" quat="0.698401 0.698401 -0.110616 -0.110616">
+          <joint name="base_left_wheel_roller_14_joint" class="omni_roller" axis="0 0 1" />
+          <geom name="base_left_wheel_roller_14_col" class="omni_roller" size="0.008500 0.003200" mass="0.003000" />
+        </body>
+        <body name="base_left_wheel_roller_15" pos="-0.040227 -0.01307 0.0095" quat="0.698401 0.698401 0.110616 0.110616">
+          <joint name="base_left_wheel_roller_15_joint" class="omni_roller" axis="0 0 1" />
+          <geom name="base_left_wheel_roller_15_col" class="omni_roller" size="0.008500 0.003200" mass="0.003000" />
+        </body>
+        <body name="base_left_wheel_roller_16" pos="-0.024862 -0.034219 0.0095" quat="0.630037 0.630037 0.32102 0.32102">
+          <joint name="base_left_wheel_roller_16_joint" class="omni_roller" axis="0 0 1" />
+          <geom name="base_left_wheel_roller_16_col" class="omni_roller" size="0.008500 0.003200" mass="0.003000" />
+        </body>
+        <body name="base_left_wheel_roller_17" pos="0 -0.042297 0.0095" quat="0.5 0.5 0.5 0.5">
+          <joint name="base_left_wheel_roller_17_joint" class="omni_roller" axis="0 0 1" />
+          <geom name="base_left_wheel_roller_17_col" class="omni_roller" size="0.008500 0.003200" mass="0.003000" />
+        </body>
+        <body name="base_left_wheel_roller_18" pos="0.024862 -0.034219 0.0095" quat="0.32102 0.32102 0.630037 0.630037">
+          <joint name="base_left_wheel_roller_18_joint" class="omni_roller" axis="0 0 1" />
+          <geom name="base_left_wheel_roller_18_col" class="omni_roller" size="0.008500 0.003200" mass="0.003000" />
+        </body>
+        <body name="base_left_wheel_roller_19" pos="0.040227 -0.01307 0.0095" quat="0.110616 0.110616 0.698401 0.698401">
+          <joint name="base_left_wheel_roller_19_joint" class="omni_roller" axis="0 0 1" />
+          <geom name="base_left_wheel_roller_19_col" class="omni_roller" size="0.008500 0.003200" mass="0.003000" />
+        </body>
+      </body>
+      <body name="base_back_wheel_link" pos="-0.1327 0 0.050797" quat="0.5 0.5 0.5 0.5">
+        <joint name="base_back_wheel" class="wheel_drive" axis="0 0 1" />
+        <inertial pos="0 0 0.001831" quat="0.707414 0 0 -0.706799" mass="0.134000" diaginertia="0.0000832 0.0000832 0.00012584" />
+        <geom name="base_back_wheel_hub_visual" class="visual" mesh="servo_wheel_hub" pos="0 0 0.017462" quat="0 1 0 0" material="pla_gray" />
+        <geom name="base_back_wheel_tire_visual" class="visual" mesh="omni_wheel_4in" pos="0 0 0" quat="1 0 0 0" material="rubber_dark" />
+        <body name="base_back_wheel_roller_00" pos="0.042297 0 -0.0095" quat="0 0 0.707107 0.707107">
+          <joint name="base_back_wheel_roller_00_joint" class="omni_roller" axis="0 0 1" />
+          <geom name="base_back_wheel_roller_00_col" class="omni_roller" size="0.008500 0.003200" mass="0.003000" />
+        </body>
+        <body name="base_back_wheel_roller_01" pos="0.034219 0.024862 -0.0095" quat="-0.218508 -0.218508 0.672499 0.672499">
+          <joint name="base_back_wheel_roller_01_joint" class="omni_roller" axis="0 0 1" />
+          <geom name="base_back_wheel_roller_01_col" class="omni_roller" size="0.008500 0.003200" mass="0.003000" />
+        </body>
+        <body name="base_back_wheel_roller_02" pos="0.01307 0.040227 -0.0095" quat="-0.415627 -0.415627 0.572061 0.572061">
+          <joint name="base_back_wheel_roller_02_joint" class="omni_roller" axis="0 0 1" />
+          <geom name="base_back_wheel_roller_02_col" class="omni_roller" size="0.008500 0.003200" mass="0.003000" />
+        </body>
+        <body name="base_back_wheel_roller_03" pos="-0.01307 0.040227 -0.0095" quat="0.572061 0.572061 -0.415627 -0.415627">
+          <joint name="base_back_wheel_roller_03_joint" class="omni_roller" axis="0 0 1" />
+          <geom name="base_back_wheel_roller_03_col" class="omni_roller" size="0.008500 0.003200" mass="0.003000" />
+        </body>
+        <body name="base_back_wheel_roller_04" pos="-0.034219 0.024862 -0.0095" quat="0.672499 0.672499 -0.218508 -0.218508">
+          <joint name="base_back_wheel_roller_04_joint" class="omni_roller" axis="0 0 1" />
+          <geom name="base_back_wheel_roller_04_col" class="omni_roller" size="0.008500 0.003200" mass="0.003000" />
+        </body>
+        <body name="base_back_wheel_roller_05" pos="-0.042297 0 -0.0095" quat="0.707107 0.707107 0 0">
+          <joint name="base_back_wheel_roller_05_joint" class="omni_roller" axis="0 0 1" />
+          <geom name="base_back_wheel_roller_05_col" class="omni_roller" size="0.008500 0.003200" mass="0.003000" />
+        </body>
+        <body name="base_back_wheel_roller_06" pos="-0.034219 -0.024862 -0.0095" quat="0.672499 0.672499 0.218508 0.218508">
+          <joint name="base_back_wheel_roller_06_joint" class="omni_roller" axis="0 0 1" />
+          <geom name="base_back_wheel_roller_06_col" class="omni_roller" size="0.008500 0.003200" mass="0.003000" />
+        </body>
+        <body name="base_back_wheel_roller_07" pos="-0.01307 -0.040227 -0.0095" quat="0.572061 0.572061 0.415627 0.415627">
+          <joint name="base_back_wheel_roller_07_joint" class="omni_roller" axis="0 0 1" />
+          <geom name="base_back_wheel_roller_07_col" class="omni_roller" size="0.008500 0.003200" mass="0.003000" />
+        </body>
+        <body name="base_back_wheel_roller_08" pos="0.01307 -0.040227 -0.0095" quat="0.415627 0.415627 0.572061 0.572061">
+          <joint name="base_back_wheel_roller_08_joint" class="omni_roller" axis="0 0 1" />
+          <geom name="base_back_wheel_roller_08_col" class="omni_roller" size="0.008500 0.003200" mass="0.003000" />
+        </body>
+        <body name="base_back_wheel_roller_09" pos="0.034219 -0.024862 -0.0095" quat="0.218508 0.218508 0.672499 0.672499">
+          <joint name="base_back_wheel_roller_09_joint" class="omni_roller" axis="0 0 1" />
+          <geom name="base_back_wheel_roller_09_col" class="omni_roller" size="0.008500 0.003200" mass="0.003000" />
+        </body>
+        <body name="base_back_wheel_roller_10" pos="0.040227 0.01307 0.0095" quat="-0.110616 -0.110616 0.698401 0.698401">
+          <joint name="base_back_wheel_roller_10_joint" class="omni_roller" axis="0 0 1" />
+          <geom name="base_back_wheel_roller_10_col" class="omni_roller" size="0.008500 0.003200" mass="0.003000" />
+        </body>
+        <body name="base_back_wheel_roller_11" pos="0.024862 0.034219 0.0095" quat="-0.32102 -0.32102 0.630037 0.630037">
+          <joint name="base_back_wheel_roller_11_joint" class="omni_roller" axis="0 0 1" />
+          <geom name="base_back_wheel_roller_11_col" class="omni_roller" size="0.008500 0.003200" mass="0.003000" />
+        </body>
+        <body name="base_back_wheel_roller_12" pos="0 0.042297 0.0095" quat="-0.5 -0.5 0.5 0.5">
+          <joint name="base_back_wheel_roller_12_joint" class="omni_roller" axis="0 0 1" />
+          <geom name="base_back_wheel_roller_12_col" class="omni_roller" size="0.008500 0.003200" mass="0.003000" />
+        </body>
+        <body name="base_back_wheel_roller_13" pos="-0.024862 0.034219 0.0095" quat="0.630037 0.630037 -0.32102 -0.32102">
+          <joint name="base_back_wheel_roller_13_joint" class="omni_roller" axis="0 0 1" />
+          <geom name="base_back_wheel_roller_13_col" class="omni_roller" size="0.008500 0.003200" mass="0.003000" />
+        </body>
+        <body name="base_back_wheel_roller_14" pos="-0.040227 0.01307 0.0095" quat="0.698401 0.698401 -0.110616 -0.110616">
+          <joint name="base_back_wheel_roller_14_joint" class="omni_roller" axis="0 0 1" />
+          <geom name="base_back_wheel_roller_14_col" class="omni_roller" size="0.008500 0.003200" mass="0.003000" />
+        </body>
+        <body name="base_back_wheel_roller_15" pos="-0.040227 -0.01307 0.0095" quat="0.698401 0.698401 0.110616 0.110616">
+          <joint name="base_back_wheel_roller_15_joint" class="omni_roller" axis="0 0 1" />
+          <geom name="base_back_wheel_roller_15_col" class="omni_roller" size="0.008500 0.003200" mass="0.003000" />
+        </body>
+        <body name="base_back_wheel_roller_16" pos="-0.024862 -0.034219 0.0095" quat="0.630037 0.630037 0.32102 0.32102">
+          <joint name="base_back_wheel_roller_16_joint" class="omni_roller" axis="0 0 1" />
+          <geom name="base_back_wheel_roller_16_col" class="omni_roller" size="0.008500 0.003200" mass="0.003000" />
+        </body>
+        <body name="base_back_wheel_roller_17" pos="0 -0.042297 0.0095" quat="0.5 0.5 0.5 0.5">
+          <joint name="base_back_wheel_roller_17_joint" class="omni_roller" axis="0 0 1" />
+          <geom name="base_back_wheel_roller_17_col" class="omni_roller" size="0.008500 0.003200" mass="0.003000" />
+        </body>
+        <body name="base_back_wheel_roller_18" pos="0.024862 -0.034219 0.0095" quat="0.32102 0.32102 0.630037 0.630037">
+          <joint name="base_back_wheel_roller_18_joint" class="omni_roller" axis="0 0 1" />
+          <geom name="base_back_wheel_roller_18_col" class="omni_roller" size="0.008500 0.003200" mass="0.003000" />
+        </body>
+        <body name="base_back_wheel_roller_19" pos="0.040227 -0.01307 0.0095" quat="0.110616 0.110616 0.698401 0.698401">
+          <joint name="base_back_wheel_roller_19_joint" class="omni_roller" axis="0 0 1" />
+          <geom name="base_back_wheel_roller_19_col" class="omni_roller" size="0.008500 0.003200" mass="0.003000" />
+        </body>
+      </body>
+      <body name="base_right_wheel_link" pos="0.06635 -0.114922 0.050797" quat="-0.183013 -0.183013 0.683013 0.683013">
+        <joint name="base_right_wheel" class="wheel_drive" axis="0 0 1" />
+        <inertial pos="0 0 0.001831" quat="0.707414 0 0 -0.706799" mass="0.134000" diaginertia="0.0000832 0.0000832 0.00012584" />
+        <geom name="base_right_wheel_hub_visual" class="visual" mesh="servo_wheel_hub" pos="0 0 0.017462" quat="0 1 0 0" material="pla_gray" />
+        <geom name="base_right_wheel_tire_visual" class="visual" mesh="omni_wheel_4in" pos="0 0 0" quat="1 0 0 0" material="rubber_dark" />
+        <body name="base_right_wheel_roller_00" pos="0.042297 0 -0.0095" quat="0 0 0.707107 0.707107">
+          <joint name="base_right_wheel_roller_00_joint" class="omni_roller" axis="0 0 1" />
+          <geom name="base_right_wheel_roller_00_col" class="omni_roller" size="0.008500 0.003200" mass="0.003000" />
+        </body>
+        <body name="base_right_wheel_roller_01" pos="0.034219 0.024862 -0.0095" quat="-0.218508 -0.218508 0.672499 0.672499">
+          <joint name="base_right_wheel_roller_01_joint" class="omni_roller" axis="0 0 1" />
+          <geom name="base_right_wheel_roller_01_col" class="omni_roller" size="0.008500 0.003200" mass="0.003000" />
+        </body>
+        <body name="base_right_wheel_roller_02" pos="0.01307 0.040227 -0.0095" quat="-0.415627 -0.415627 0.572061 0.572061">
+          <joint name="base_right_wheel_roller_02_joint" class="omni_roller" axis="0 0 1" />
+          <geom name="base_right_wheel_roller_02_col" class="omni_roller" size="0.008500 0.003200" mass="0.003000" />
+        </body>
+        <body name="base_right_wheel_roller_03" pos="-0.01307 0.040227 -0.0095" quat="0.572061 0.572061 -0.415627 -0.415627">
+          <joint name="base_right_wheel_roller_03_joint" class="omni_roller" axis="0 0 1" />
+          <geom name="base_right_wheel_roller_03_col" class="omni_roller" size="0.008500 0.003200" mass="0.003000" />
+        </body>
+        <body name="base_right_wheel_roller_04" pos="-0.034219 0.024862 -0.0095" quat="0.672499 0.672499 -0.218508 -0.218508">
+          <joint name="base_right_wheel_roller_04_joint" class="omni_roller" axis="0 0 1" />
+          <geom name="base_right_wheel_roller_04_col" class="omni_roller" size="0.008500 0.003200" mass="0.003000" />
+        </body>
+        <body name="base_right_wheel_roller_05" pos="-0.042297 0 -0.0095" quat="0.707107 0.707107 0 0">
+          <joint name="base_right_wheel_roller_05_joint" class="omni_roller" axis="0 0 1" />
+          <geom name="base_right_wheel_roller_05_col" class="omni_roller" size="0.008500 0.003200" mass="0.003000" />
+        </body>
+        <body name="base_right_wheel_roller_06" pos="-0.034219 -0.024862 -0.0095" quat="0.672499 0.672499 0.218508 0.218508">
+          <joint name="base_right_wheel_roller_06_joint" class="omni_roller" axis="0 0 1" />
+          <geom name="base_right_wheel_roller_06_col" class="omni_roller" size="0.008500 0.003200" mass="0.003000" />
+        </body>
+        <body name="base_right_wheel_roller_07" pos="-0.01307 -0.040227 -0.0095" quat="0.572061 0.572061 0.415627 0.415627">
+          <joint name="base_right_wheel_roller_07_joint" class="omni_roller" axis="0 0 1" />
+          <geom name="base_right_wheel_roller_07_col" class="omni_roller" size="0.008500 0.003200" mass="0.003000" />
+        </body>
+        <body name="base_right_wheel_roller_08" pos="0.01307 -0.040227 -0.0095" quat="0.415627 0.415627 0.572061 0.572061">
+          <joint name="base_right_wheel_roller_08_joint" class="omni_roller" axis="0 0 1" />
+          <geom name="base_right_wheel_roller_08_col" class="omni_roller" size="0.008500 0.003200" mass="0.003000" />
+        </body>
+        <body name="base_right_wheel_roller_09" pos="0.034219 -0.024862 -0.0095" quat="0.218508 0.218508 0.672499 0.672499">
+          <joint name="base_right_wheel_roller_09_joint" class="omni_roller" axis="0 0 1" />
+          <geom name="base_right_wheel_roller_09_col" class="omni_roller" size="0.008500 0.003200" mass="0.003000" />
+        </body>
+        <body name="base_right_wheel_roller_10" pos="0.040227 0.01307 0.0095" quat="-0.110616 -0.110616 0.698401 0.698401">
+          <joint name="base_right_wheel_roller_10_joint" class="omni_roller" axis="0 0 1" />
+          <geom name="base_right_wheel_roller_10_col" class="omni_roller" size="0.008500 0.003200" mass="0.003000" />
+        </body>
+        <body name="base_right_wheel_roller_11" pos="0.024862 0.034219 0.0095" quat="-0.32102 -0.32102 0.630037 0.630037">
+          <joint name="base_right_wheel_roller_11_joint" class="omni_roller" axis="0 0 1" />
+          <geom name="base_right_wheel_roller_11_col" class="omni_roller" size="0.008500 0.003200" mass="0.003000" />
+        </body>
+        <body name="base_right_wheel_roller_12" pos="0 0.042297 0.0095" quat="-0.5 -0.5 0.5 0.5">
+          <joint name="base_right_wheel_roller_12_joint" class="omni_roller" axis="0 0 1" />
+          <geom name="base_right_wheel_roller_12_col" class="omni_roller" size="0.008500 0.003200" mass="0.003000" />
+        </body>
+        <body name="base_right_wheel_roller_13" pos="-0.024862 0.034219 0.0095" quat="0.630037 0.630037 -0.32102 -0.32102">
+          <joint name="base_right_wheel_roller_13_joint" class="omni_roller" axis="0 0 1" />
+          <geom name="base_right_wheel_roller_13_col" class="omni_roller" size="0.008500 0.003200" mass="0.003000" />
+        </body>
+        <body name="base_right_wheel_roller_14" pos="-0.040227 0.01307 0.0095" quat="0.698401 0.698401 -0.110616 -0.110616">
+          <joint name="base_right_wheel_roller_14_joint" class="omni_roller" axis="0 0 1" />
+          <geom name="base_right_wheel_roller_14_col" class="omni_roller" size="0.008500 0.003200" mass="0.003000" />
+        </body>
+        <body name="base_right_wheel_roller_15" pos="-0.040227 -0.01307 0.0095" quat="0.698401 0.698401 0.110616 0.110616">
+          <joint name="base_right_wheel_roller_15_joint" class="omni_roller" axis="0 0 1" />
+          <geom name="base_right_wheel_roller_15_col" class="omni_roller" size="0.008500 0.003200" mass="0.003000" />
+        </body>
+        <body name="base_right_wheel_roller_16" pos="-0.024862 -0.034219 0.0095" quat="0.630037 0.630037 0.32102 0.32102">
+          <joint name="base_right_wheel_roller_16_joint" class="omni_roller" axis="0 0 1" />
+          <geom name="base_right_wheel_roller_16_col" class="omni_roller" size="0.008500 0.003200" mass="0.003000" />
+        </body>
+        <body name="base_right_wheel_roller_17" pos="0 -0.042297 0.0095" quat="0.5 0.5 0.5 0.5">
+          <joint name="base_right_wheel_roller_17_joint" class="omni_roller" axis="0 0 1" />
+          <geom name="base_right_wheel_roller_17_col" class="omni_roller" size="0.008500 0.003200" mass="0.003000" />
+        </body>
+        <body name="base_right_wheel_roller_18" pos="0.024862 -0.034219 0.0095" quat="0.32102 0.32102 0.630037 0.630037">
+          <joint name="base_right_wheel_roller_18_joint" class="omni_roller" axis="0 0 1" />
+          <geom name="base_right_wheel_roller_18_col" class="omni_roller" size="0.008500 0.003200" mass="0.003000" />
+        </body>
+        <body name="base_right_wheel_roller_19" pos="0.040227 -0.01307 0.0095" quat="0.110616 0.110616 0.698401 0.698401">
+          <joint name="base_right_wheel_roller_19_joint" class="omni_roller" axis="0 0 1" />
+          <geom name="base_right_wheel_roller_19_col" class="omni_roller" size="0.008500 0.003200" mass="0.003000" />
+        </body>
+      </body>
+      <body name="arm_base" pos="0.03894 0 0.095492" quat="1 0 0 0">
+        <inertial pos="0.0137179 -5.19711e-05 0.0334843" mass="0.147" fullinertia="0.000114686 0.000136117 0.000130364 -4.59787e-07 4.97151e-06 9.75275e-08" />
+        <geom name="arm_base_visual_0" class="visual" type="mesh" mesh="so101_base_motor_holder_so101_v1" material="so101_yellow" pos="-0.00636471 -9.94414e-05 -0.0024" quat="0.5 0.5 0.5 0.5" />
+        <geom name="arm_base_visual_1" class="visual" type="mesh" mesh="so101_base_so101_v2" material="so101_yellow" pos="-0.00636471 -8.97657e-09 -0.0024" quat="0.5 0.5 0.5 0.5" />
+        <geom name="arm_base_visual_2" class="visual" type="mesh" mesh="so101_sts3215_03a_v1" material="sts3215_dark" pos="0.0263353 -8.97657e-09 0.0437" quat="1 -2.85511e-16 -9.64433e-17 6.12908e-16" />
+        <geom name="arm_base_visual_3" class="visual" type="mesh" mesh="so101_waveshare_mounting_plate_so101_v2" material="so101_yellow" pos="-0.0309827 -0.000199441 0.0474" quat="0.5 0.5 0.5 0.5" />
+        <geom name="arm_base_flange_col" class="collision" type="box" pos="0.02 0 0.008" size="0.043 0.055 0.01" rgba="0.95 0.55 0.15 0.45" />
+        <geom name="arm_base_turret_col" class="collision" type="box" pos="0.013 0 0.044" size="0.043 0.026 0.025" rgba="0.95 0.55 0.15 0.45" />
+        <site name="arm_baseframe_site" group="4" type="sphere" pos="8.67362e-19 9.55596e-18 3.46945e-18" quat="1 -8.17396e-19 3.78392e-17 2.22045e-16" size="0.008" rgba="0.95 0.25 0.25 0.40" />
+        <body name="arm_shoulder" pos="0.0388353 -8.97657e-09 0.0624" quat="3.56167e-16 1.22818e-15 -1 -4.14635e-16">
+          <inertial pos="-0.0307604 -1.66727e-05 -0.0252713" mass="0.100006" fullinertia="8.3759e-05 8.10403e-05 2.39783e-05 7.55525e-08 -1.16342e-06 1.54663e-07" />
+          <joint name="arm_shoulder_pan" class="sts3215_arm" axis="0 0 1" range="-1.9198621771937616 1.9198621771937634" />
+          <geom name="arm_shoulder_visual_0" class="visual" type="mesh" mesh="so101_sts3215_03a_v1" material="sts3215_dark" pos="-0.0303992 0.000422241 -0.0417" quat="0.5 0.5 0.5 -0.5" />
+          <geom name="arm_shoulder_visual_1" class="visual" type="mesh" mesh="so101_motor_holder_so101_base_v1" material="so101_yellow" pos="-0.0675992 -0.000177759 0.0158499" quat="0.5 0.5 -0.5 0.5" />
+          <geom name="arm_shoulder_visual_2" class="visual" type="mesh" mesh="so101_rotation_pitch_so101_v1" material="so101_yellow" pos="0.0122008 2.22413e-05 0.0464" quat="0.707107 -0.707107 0 8.3163e-34" />
+          <geom name="arm_shoulder_servo_col" class="collision" type="box" pos="-0.0304 0 -0.0417" size="0.013 0.02 0.023" rgba="0.95 0.55 0.15 0.45" />
+          <geom name="arm_shoulder_bracket_col" class="collision" type="box" pos="-0.02 0 -0.002" size="0.028 0.024 0.028" rgba="0.95 0.55 0.15 0.45" />
+          <body name="arm_upper_arm" pos="-0.0303992 -0.0182778 -0.0542" quat="0.5 -0.5 -0.5 -0.5">
+            <inertial pos="-0.0898471 -0.00838224 0.0184089" mass="0.103" fullinertia="4.08002e-05 0.000147318 0.000142487 -1.97819e-05 -4.03016e-08 8.97326e-09" />
+            <joint name="arm_shoulder_lift" class="sts3215_arm" axis="0 0 1" range="-1.7453292519943224 1.7453292519943366" />
+            <geom name="arm_upper_arm_visual_0" class="visual" type="mesh" mesh="so101_sts3215_03a_v1" material="sts3215_dark" pos="-0.11257 -0.0155 0.0187" quat="4.56308e-16 -0.707107 0.707107 -1.37383e-16" />
+            <geom name="arm_upper_arm_visual_1" class="visual" type="mesh" mesh="so101_upper_arm_so101_v1" material="so101_yellow" pos="-0.065085 0.012 0.0182" quat="0 1 0 0" />
+            <geom name="arm_upper_arm_spar_col" class="collision" type="box" pos="-0.06 0 0.02" size="0.065 0.012 0.028" rgba="0.95 0.55 0.15 0.45" />
+            <geom name="arm_upper_arm_servo_col" class="collision" type="box" pos="-0.1126 -0.0155 0.0183" size="0.013 0.023 0.02" rgba="0.95 0.55 0.15 0.45" />
+            <body name="arm_lower_arm" pos="-0.11257 -0.028 1.73763e-16" quat="0.707107 -5.98613e-17 -2.58051e-17 0.707107">
+              <inertial pos="-0.0980701 0.00324376 0.0182831" mass="0.104" fullinertia="2.87438e-05 0.000159844 0.00014529 7.41152e-06 1.26409e-06 -4.90188e-08" />
+              <joint name="arm_elbow_flex" class="sts3215_arm" axis="0 0 1" range="-1.69 1.69" />
+              <geom name="arm_lower_arm_visual_0" class="visual" type="mesh" mesh="so101_under_arm_so101_v1" material="so101_yellow" pos="-0.0648499 -0.032 0.0182" quat="0 1 0 0" />
+              <geom name="arm_lower_arm_visual_1" class="visual" type="mesh" mesh="so101_motor_holder_so101_wrist_v1" material="so101_yellow" pos="-0.0648499 -0.032 0.018" quat="3.92687e-16 -1 -1.9186e-15 -6.38378e-16" />
+              <geom name="arm_lower_arm_visual_2" class="visual" type="mesh" mesh="so101_sts3215_03a_v1" material="sts3215_dark" pos="-0.1224 0.0052 0.0187" quat="7.21645e-16 1.56949e-15 1 -3.33067e-16" />
+              <geom name="arm_lower_arm_spar_col" class="collision" type="box" pos="-0.058 0 0.02" size="0.062 0.012 0.026" rgba="0.95 0.55 0.15 0.45" />
+              <geom name="arm_lower_arm_servo_col" class="collision" type="box" pos="-0.1224 0.0052 0.0183" size="0.023 0.015 0.02" rgba="0.95 0.55 0.15 0.45" />
+              <body name="arm_wrist" pos="-0.1349 0.0052 3.62355e-17" quat="0.707107 9.58722e-16 -7.51313e-16 -0.707107">
+                <inertial pos="-0.000103312 -0.0386143 0.0281156" mass="0.079" fullinertia="3.68263e-05 2.5391e-05 2.1e-05 1.7893e-08 -5.28128e-08 3.6412e-06" />
+                <joint name="arm_wrist_flex" class="sts3215_arm" axis="0 0 1" range="-1.6580628494556928 1.6580627293335335" />
+                <geom name="arm_wrist_visual_0" class="visual" type="mesh" mesh="so101_sts3215_03a_no_horn_v1" material="sts3215_dark" pos="8.32667e-17 -0.0424 0.0306" quat="0.5 0.5 0.5 -0.5" />
+                <geom name="arm_wrist_visual_1" class="visual" type="mesh" mesh="so101_wrist_roll_pitch_so101_v2" material="so101_yellow" pos="0 -0.028 0.0181" quat="0.5 -0.5 -0.5 -0.5" />
+                <geom name="arm_wrist_servo_col" class="collision" type="box" pos="0 -0.0428 0.0306" size="0.013 0.02 0.023" rgba="0.95 0.55 0.15 0.45" />
+                <geom name="arm_wrist_bracket_col" class="collision" type="box" pos="-0.002 -0.024 0.02" size="0.016 0.032 0.024" rgba="0.95 0.55 0.15 0.45" />
+                <body name="arm_gripper" pos="5.55112e-17 -0.0611 0.0181" quat="0.0172091 -0.0172091 0.706897 0.706897">
+                  <inertial pos="0.000213627 0.000245138 -0.025187" mass="0.087" fullinertia="2.75087e-05 4.33657e-05 3.45059e-05 -3.35241e-07 -5.7352e-06 -5.17847e-08" />
+                  <joint name="arm_wrist_roll" class="sts3215_arm" axis="0 0 1" range="-2.7438472969992493 2.841206309382605" />
+                  <geom name="arm_gripper_visual_0" class="visual" type="mesh" mesh="so101_sts3215_03a_v1" material="sts3215_dark" pos="0.0077 0.0001 -0.0234" quat="0.707107 -0.707107 1.66015e-15 6.45094e-15" />
+                  <geom name="arm_gripper_visual_1" class="visual" type="mesh" mesh="so101_wrist_roll_follower_so101_v1" material="so101_yellow" pos="8.32667e-17 -0.000218214 0.000949706" quat="0 1 0 0" />
+                  <geom name="fixed_jaw_housing_col" class="collision" type="box" pos="-0.0025 0 -0.018" size="0.0325 0.02 0.019" rgba="0.95 0.55 0.15 0.45" />
+                  <geom name="fixed_jaw_base_col" class="collision" type="box" pos="-0.024 0 -0.045" size="0.01 0.014 0.008" rgba="0.95 0.55 0.15 0.45" />
+                  <geom name="fixed_jaw_seg1_col" class="collision_gripper" type="box" pos="-0.023 0 -0.062" size="0.01 0.01 0.01" rgba="0.95 0.35 0.15 0.55" />
+                  <geom name="fixed_jaw_seg2_col" class="collision_gripper" type="box" pos="-0.018 0 -0.08" size="0.007 0.008 0.009" rgba="0.95 0.35 0.15 0.55" />
+                  <geom name="fixed_jaw_tip_col" class="collision_gripper" type="box" pos="-0.013 0 -0.0965" size="0.005 0.006 0.008" rgba="0.95 0.35 0.15 0.55" />
+                  <site name="arm_gripper_frame_site" group="4" type="sphere" pos="-0.0079 -0.000218 -0.098127" quat="0 0 1 0" size="0.008" rgba="0.95 0.25 0.25 0.45" />
+                  <geom name="wrist_camera_bracket_visual" class="visual" type="box" pos="-0.003 0.034 -0.036" size="0.01 0.011 0.007" material="pla_gray" />
+                  <site name="wrist_camera_site" group="4" type="box" pos="-0.003 0.052 -0.048" quat="0.688984 -0.159064 0.688984 -0.159064" size="0.006 0.012 0.010" rgba="0.95 0.25 0.25 0.35" />
+                  <camera name="wrist_camera" pos="-0.003 0.052 -0.048" quat="-0.688984 0.159064 0.159064 0.688984" fovy="65" />
+                  <body name="wrist_camera_link" pos="-0.003 0.052 -0.048" quat="0.688984 -0.159064 0.688984 -0.159064">
+                    <inertial pos="-0.005 0 0" mass="0.035000" diaginertia="0.00000756 0.00000519 0.00000519" />
+                    <geom name="wrist_camera_board_visual" class="visual" type="box" pos="-0.006 0 0" size="0.005 0.017 0.017" material="pcb_green" />
+                    <geom name="wrist_camera_lens_visual" class="visual" type="cylinder" pos="0.004 0 0" size="0.007 0.006" material="sts3215_dark" quat="0.707107 0 0.707107 0" />
+                    <geom name="wrist_camera_col" class="collision" type="box" pos="-0.003 0 0" size="0.010 0.018 0.018" rgba="0.95 0.55 0.15 0.45" />
+                  </body>
+                  <body name="arm_moving_jaw_so101_v1" pos="0.0202 0.0188 -0.0234" quat="0.707107 0.707107 -1.85362e-08 1.85362e-08">
+                    <inertial pos="-0.00157495 -0.0300244 0.0192755" mass="0.012" fullinertia="6.61427e-06 1.89032e-06 5.28738e-06 -3.19807e-07 -5.90717e-09 -1.09945e-07" />
+                    <joint name="arm_gripper" class="sts3215_arm" axis="0 0 1" range="-0.17453297762778586 1.7453291995659765" />
+                    <geom name="arm_moving_jaw_so101_v1_visual_0" class="visual" type="mesh" mesh="so101_moving_jaw_so101_v1" material="so101_yellow" pos="-5.55112e-17 -5.55112e-17 0.0189" quat="1 0 3.00524e-16 -2.00834e-17" />
+                    <geom name="moving_jaw_hub_col" class="collision" type="box" pos="0 -0.008 0.019" size="0.01 0.016 0.02" rgba="0.95 0.55 0.15 0.45" />
+                    <geom name="moving_jaw_seg1_col" class="collision_gripper" type="box" pos="-0.001 -0.038 0.019" size="0.007 0.014 0.009" rgba="0.95 0.35 0.15 0.55" />
+                    <geom name="moving_jaw_seg2_col" class="collision_gripper" type="box" pos="-0.004 -0.062 0.019" size="0.006 0.012 0.0075" rgba="0.95 0.35 0.15 0.55" />
+                    <geom name="moving_jaw_tip_col" class="collision_gripper" type="box" pos="-0.0085 -0.076 0.019" size="0.004 0.006 0.0055" rgba="0.95 0.35 0.15 0.55" />
+                  </body>
+                </body>
+              </body>
+            </body>
+          </body>
+        </body>
+      </body>
+    </body>
+  </worldbody>
+  <contact>
+    <exclude name="ex_lekiwi_full__base_left_wheel_link" body1="lekiwi_full" body2="base_left_wheel_link" />
+    <exclude name="ex_lekiwi_full__base_left_wheel_roller_00" body1="lekiwi_full" body2="base_left_wheel_roller_00" />
+    <exclude name="ex_base_left_wheel_link__base_left_wheel_roller_00" body1="base_left_wheel_link" body2="base_left_wheel_roller_00" />
+    <exclude name="ex_lekiwi_full__base_left_wheel_roller_01" body1="lekiwi_full" body2="base_left_wheel_roller_01" />
+    <exclude name="ex_base_left_wheel_link__base_left_wheel_roller_01" body1="base_left_wheel_link" body2="base_left_wheel_roller_01" />
+    <exclude name="ex_lekiwi_full__base_left_wheel_roller_02" body1="lekiwi_full" body2="base_left_wheel_roller_02" />
+    <exclude name="ex_base_left_wheel_link__base_left_wheel_roller_02" body1="base_left_wheel_link" body2="base_left_wheel_roller_02" />
+    <exclude name="ex_lekiwi_full__base_left_wheel_roller_03" body1="lekiwi_full" body2="base_left_wheel_roller_03" />
+    <exclude name="ex_base_left_wheel_link__base_left_wheel_roller_03" body1="base_left_wheel_link" body2="base_left_wheel_roller_03" />
+    <exclude name="ex_lekiwi_full__base_left_wheel_roller_04" body1="lekiwi_full" body2="base_left_wheel_roller_04" />
+    <exclude name="ex_base_left_wheel_link__base_left_wheel_roller_04" body1="base_left_wheel_link" body2="base_left_wheel_roller_04" />
+    <exclude name="ex_lekiwi_full__base_left_wheel_roller_05" body1="lekiwi_full" body2="base_left_wheel_roller_05" />
+    <exclude name="ex_base_left_wheel_link__base_left_wheel_roller_05" body1="base_left_wheel_link" body2="base_left_wheel_roller_05" />
+    <exclude name="ex_lekiwi_full__base_left_wheel_roller_06" body1="lekiwi_full" body2="base_left_wheel_roller_06" />
+    <exclude name="ex_base_left_wheel_link__base_left_wheel_roller_06" body1="base_left_wheel_link" body2="base_left_wheel_roller_06" />
+    <exclude name="ex_lekiwi_full__base_left_wheel_roller_07" body1="lekiwi_full" body2="base_left_wheel_roller_07" />
+    <exclude name="ex_base_left_wheel_link__base_left_wheel_roller_07" body1="base_left_wheel_link" body2="base_left_wheel_roller_07" />
+    <exclude name="ex_lekiwi_full__base_left_wheel_roller_08" body1="lekiwi_full" body2="base_left_wheel_roller_08" />
+    <exclude name="ex_base_left_wheel_link__base_left_wheel_roller_08" body1="base_left_wheel_link" body2="base_left_wheel_roller_08" />
+    <exclude name="ex_lekiwi_full__base_left_wheel_roller_09" body1="lekiwi_full" body2="base_left_wheel_roller_09" />
+    <exclude name="ex_base_left_wheel_link__base_left_wheel_roller_09" body1="base_left_wheel_link" body2="base_left_wheel_roller_09" />
+    <exclude name="ex_lekiwi_full__base_left_wheel_roller_10" body1="lekiwi_full" body2="base_left_wheel_roller_10" />
+    <exclude name="ex_base_left_wheel_link__base_left_wheel_roller_10" body1="base_left_wheel_link" body2="base_left_wheel_roller_10" />
+    <exclude name="ex_lekiwi_full__base_left_wheel_roller_11" body1="lekiwi_full" body2="base_left_wheel_roller_11" />
+    <exclude name="ex_base_left_wheel_link__base_left_wheel_roller_11" body1="base_left_wheel_link" body2="base_left_wheel_roller_11" />
+    <exclude name="ex_lekiwi_full__base_left_wheel_roller_12" body1="lekiwi_full" body2="base_left_wheel_roller_12" />
+    <exclude name="ex_base_left_wheel_link__base_left_wheel_roller_12" body1="base_left_wheel_link" body2="base_left_wheel_roller_12" />
+    <exclude name="ex_lekiwi_full__base_left_wheel_roller_13" body1="lekiwi_full" body2="base_left_wheel_roller_13" />
+    <exclude name="ex_base_left_wheel_link__base_left_wheel_roller_13" body1="base_left_wheel_link" body2="base_left_wheel_roller_13" />
+    <exclude name="ex_lekiwi_full__base_left_wheel_roller_14" body1="lekiwi_full" body2="base_left_wheel_roller_14" />
+    <exclude name="ex_base_left_wheel_link__base_left_wheel_roller_14" body1="base_left_wheel_link" body2="base_left_wheel_roller_14" />
+    <exclude name="ex_lekiwi_full__base_left_wheel_roller_15" body1="lekiwi_full" body2="base_left_wheel_roller_15" />
+    <exclude name="ex_base_left_wheel_link__base_left_wheel_roller_15" body1="base_left_wheel_link" body2="base_left_wheel_roller_15" />
+    <exclude name="ex_lekiwi_full__base_left_wheel_roller_16" body1="lekiwi_full" body2="base_left_wheel_roller_16" />
+    <exclude name="ex_base_left_wheel_link__base_left_wheel_roller_16" body1="base_left_wheel_link" body2="base_left_wheel_roller_16" />
+    <exclude name="ex_lekiwi_full__base_left_wheel_roller_17" body1="lekiwi_full" body2="base_left_wheel_roller_17" />
+    <exclude name="ex_base_left_wheel_link__base_left_wheel_roller_17" body1="base_left_wheel_link" body2="base_left_wheel_roller_17" />
+    <exclude name="ex_lekiwi_full__base_left_wheel_roller_18" body1="lekiwi_full" body2="base_left_wheel_roller_18" />
+    <exclude name="ex_base_left_wheel_link__base_left_wheel_roller_18" body1="base_left_wheel_link" body2="base_left_wheel_roller_18" />
+    <exclude name="ex_lekiwi_full__base_left_wheel_roller_19" body1="lekiwi_full" body2="base_left_wheel_roller_19" />
+    <exclude name="ex_base_left_wheel_link__base_left_wheel_roller_19" body1="base_left_wheel_link" body2="base_left_wheel_roller_19" />
+    <exclude name="ex_lekiwi_full__base_back_wheel_link" body1="lekiwi_full" body2="base_back_wheel_link" />
+    <exclude name="ex_lekiwi_full__base_back_wheel_roller_00" body1="lekiwi_full" body2="base_back_wheel_roller_00" />
+    <exclude name="ex_base_back_wheel_link__base_back_wheel_roller_00" body1="base_back_wheel_link" body2="base_back_wheel_roller_00" />
+    <exclude name="ex_lekiwi_full__base_back_wheel_roller_01" body1="lekiwi_full" body2="base_back_wheel_roller_01" />
+    <exclude name="ex_base_back_wheel_link__base_back_wheel_roller_01" body1="base_back_wheel_link" body2="base_back_wheel_roller_01" />
+    <exclude name="ex_lekiwi_full__base_back_wheel_roller_02" body1="lekiwi_full" body2="base_back_wheel_roller_02" />
+    <exclude name="ex_base_back_wheel_link__base_back_wheel_roller_02" body1="base_back_wheel_link" body2="base_back_wheel_roller_02" />
+    <exclude name="ex_lekiwi_full__base_back_wheel_roller_03" body1="lekiwi_full" body2="base_back_wheel_roller_03" />
+    <exclude name="ex_base_back_wheel_link__base_back_wheel_roller_03" body1="base_back_wheel_link" body2="base_back_wheel_roller_03" />
+    <exclude name="ex_lekiwi_full__base_back_wheel_roller_04" body1="lekiwi_full" body2="base_back_wheel_roller_04" />
+    <exclude name="ex_base_back_wheel_link__base_back_wheel_roller_04" body1="base_back_wheel_link" body2="base_back_wheel_roller_04" />
+    <exclude name="ex_lekiwi_full__base_back_wheel_roller_05" body1="lekiwi_full" body2="base_back_wheel_roller_05" />
+    <exclude name="ex_base_back_wheel_link__base_back_wheel_roller_05" body1="base_back_wheel_link" body2="base_back_wheel_roller_05" />
+    <exclude name="ex_lekiwi_full__base_back_wheel_roller_06" body1="lekiwi_full" body2="base_back_wheel_roller_06" />
+    <exclude name="ex_base_back_wheel_link__base_back_wheel_roller_06" body1="base_back_wheel_link" body2="base_back_wheel_roller_06" />
+    <exclude name="ex_lekiwi_full__base_back_wheel_roller_07" body1="lekiwi_full" body2="base_back_wheel_roller_07" />
+    <exclude name="ex_base_back_wheel_link__base_back_wheel_roller_07" body1="base_back_wheel_link" body2="base_back_wheel_roller_07" />
+    <exclude name="ex_lekiwi_full__base_back_wheel_roller_08" body1="lekiwi_full" body2="base_back_wheel_roller_08" />
+    <exclude name="ex_base_back_wheel_link__base_back_wheel_roller_08" body1="base_back_wheel_link" body2="base_back_wheel_roller_08" />
+    <exclude name="ex_lekiwi_full__base_back_wheel_roller_09" body1="lekiwi_full" body2="base_back_wheel_roller_09" />
+    <exclude name="ex_base_back_wheel_link__base_back_wheel_roller_09" body1="base_back_wheel_link" body2="base_back_wheel_roller_09" />
+    <exclude name="ex_lekiwi_full__base_back_wheel_roller_10" body1="lekiwi_full" body2="base_back_wheel_roller_10" />
+    <exclude name="ex_base_back_wheel_link__base_back_wheel_roller_10" body1="base_back_wheel_link" body2="base_back_wheel_roller_10" />
+    <exclude name="ex_lekiwi_full__base_back_wheel_roller_11" body1="lekiwi_full" body2="base_back_wheel_roller_11" />
+    <exclude name="ex_base_back_wheel_link__base_back_wheel_roller_11" body1="base_back_wheel_link" body2="base_back_wheel_roller_11" />
+    <exclude name="ex_lekiwi_full__base_back_wheel_roller_12" body1="lekiwi_full" body2="base_back_wheel_roller_12" />
+    <exclude name="ex_base_back_wheel_link__base_back_wheel_roller_12" body1="base_back_wheel_link" body2="base_back_wheel_roller_12" />
+    <exclude name="ex_lekiwi_full__base_back_wheel_roller_13" body1="lekiwi_full" body2="base_back_wheel_roller_13" />
+    <exclude name="ex_base_back_wheel_link__base_back_wheel_roller_13" body1="base_back_wheel_link" body2="base_back_wheel_roller_13" />
+    <exclude name="ex_lekiwi_full__base_back_wheel_roller_14" body1="lekiwi_full" body2="base_back_wheel_roller_14" />
+    <exclude name="ex_base_back_wheel_link__base_back_wheel_roller_14" body1="base_back_wheel_link" body2="base_back_wheel_roller_14" />
+    <exclude name="ex_lekiwi_full__base_back_wheel_roller_15" body1="lekiwi_full" body2="base_back_wheel_roller_15" />
+    <exclude name="ex_base_back_wheel_link__base_back_wheel_roller_15" body1="base_back_wheel_link" body2="base_back_wheel_roller_15" />
+    <exclude name="ex_lekiwi_full__base_back_wheel_roller_16" body1="lekiwi_full" body2="base_back_wheel_roller_16" />
+    <exclude name="ex_base_back_wheel_link__base_back_wheel_roller_16" body1="base_back_wheel_link" body2="base_back_wheel_roller_16" />
+    <exclude name="ex_lekiwi_full__base_back_wheel_roller_17" body1="lekiwi_full" body2="base_back_wheel_roller_17" />
+    <exclude name="ex_base_back_wheel_link__base_back_wheel_roller_17" body1="base_back_wheel_link" body2="base_back_wheel_roller_17" />
+    <exclude name="ex_lekiwi_full__base_back_wheel_roller_18" body1="lekiwi_full" body2="base_back_wheel_roller_18" />
+    <exclude name="ex_base_back_wheel_link__base_back_wheel_roller_18" body1="base_back_wheel_link" body2="base_back_wheel_roller_18" />
+    <exclude name="ex_lekiwi_full__base_back_wheel_roller_19" body1="lekiwi_full" body2="base_back_wheel_roller_19" />
+    <exclude name="ex_base_back_wheel_link__base_back_wheel_roller_19" body1="base_back_wheel_link" body2="base_back_wheel_roller_19" />
+    <exclude name="ex_lekiwi_full__base_right_wheel_link" body1="lekiwi_full" body2="base_right_wheel_link" />
+    <exclude name="ex_lekiwi_full__base_right_wheel_roller_00" body1="lekiwi_full" body2="base_right_wheel_roller_00" />
+    <exclude name="ex_base_right_wheel_link__base_right_wheel_roller_00" body1="base_right_wheel_link" body2="base_right_wheel_roller_00" />
+    <exclude name="ex_lekiwi_full__base_right_wheel_roller_01" body1="lekiwi_full" body2="base_right_wheel_roller_01" />
+    <exclude name="ex_base_right_wheel_link__base_right_wheel_roller_01" body1="base_right_wheel_link" body2="base_right_wheel_roller_01" />
+    <exclude name="ex_lekiwi_full__base_right_wheel_roller_02" body1="lekiwi_full" body2="base_right_wheel_roller_02" />
+    <exclude name="ex_base_right_wheel_link__base_right_wheel_roller_02" body1="base_right_wheel_link" body2="base_right_wheel_roller_02" />
+    <exclude name="ex_lekiwi_full__base_right_wheel_roller_03" body1="lekiwi_full" body2="base_right_wheel_roller_03" />
+    <exclude name="ex_base_right_wheel_link__base_right_wheel_roller_03" body1="base_right_wheel_link" body2="base_right_wheel_roller_03" />
+    <exclude name="ex_lekiwi_full__base_right_wheel_roller_04" body1="lekiwi_full" body2="base_right_wheel_roller_04" />
+    <exclude name="ex_base_right_wheel_link__base_right_wheel_roller_04" body1="base_right_wheel_link" body2="base_right_wheel_roller_04" />
+    <exclude name="ex_lekiwi_full__base_right_wheel_roller_05" body1="lekiwi_full" body2="base_right_wheel_roller_05" />
+    <exclude name="ex_base_right_wheel_link__base_right_wheel_roller_05" body1="base_right_wheel_link" body2="base_right_wheel_roller_05" />
+    <exclude name="ex_lekiwi_full__base_right_wheel_roller_06" body1="lekiwi_full" body2="base_right_wheel_roller_06" />
+    <exclude name="ex_base_right_wheel_link__base_right_wheel_roller_06" body1="base_right_wheel_link" body2="base_right_wheel_roller_06" />
+    <exclude name="ex_lekiwi_full__base_right_wheel_roller_07" body1="lekiwi_full" body2="base_right_wheel_roller_07" />
+    <exclude name="ex_base_right_wheel_link__base_right_wheel_roller_07" body1="base_right_wheel_link" body2="base_right_wheel_roller_07" />
+    <exclude name="ex_lekiwi_full__base_right_wheel_roller_08" body1="lekiwi_full" body2="base_right_wheel_roller_08" />
+    <exclude name="ex_base_right_wheel_link__base_right_wheel_roller_08" body1="base_right_wheel_link" body2="base_right_wheel_roller_08" />
+    <exclude name="ex_lekiwi_full__base_right_wheel_roller_09" body1="lekiwi_full" body2="base_right_wheel_roller_09" />
+    <exclude name="ex_base_right_wheel_link__base_right_wheel_roller_09" body1="base_right_wheel_link" body2="base_right_wheel_roller_09" />
+    <exclude name="ex_lekiwi_full__base_right_wheel_roller_10" body1="lekiwi_full" body2="base_right_wheel_roller_10" />
+    <exclude name="ex_base_right_wheel_link__base_right_wheel_roller_10" body1="base_right_wheel_link" body2="base_right_wheel_roller_10" />
+    <exclude name="ex_lekiwi_full__base_right_wheel_roller_11" body1="lekiwi_full" body2="base_right_wheel_roller_11" />
+    <exclude name="ex_base_right_wheel_link__base_right_wheel_roller_11" body1="base_right_wheel_link" body2="base_right_wheel_roller_11" />
+    <exclude name="ex_lekiwi_full__base_right_wheel_roller_12" body1="lekiwi_full" body2="base_right_wheel_roller_12" />
+    <exclude name="ex_base_right_wheel_link__base_right_wheel_roller_12" body1="base_right_wheel_link" body2="base_right_wheel_roller_12" />
+    <exclude name="ex_lekiwi_full__base_right_wheel_roller_13" body1="lekiwi_full" body2="base_right_wheel_roller_13" />
+    <exclude name="ex_base_right_wheel_link__base_right_wheel_roller_13" body1="base_right_wheel_link" body2="base_right_wheel_roller_13" />
+    <exclude name="ex_lekiwi_full__base_right_wheel_roller_14" body1="lekiwi_full" body2="base_right_wheel_roller_14" />
+    <exclude name="ex_base_right_wheel_link__base_right_wheel_roller_14" body1="base_right_wheel_link" body2="base_right_wheel_roller_14" />
+    <exclude name="ex_lekiwi_full__base_right_wheel_roller_15" body1="lekiwi_full" body2="base_right_wheel_roller_15" />
+    <exclude name="ex_base_right_wheel_link__base_right_wheel_roller_15" body1="base_right_wheel_link" body2="base_right_wheel_roller_15" />
+    <exclude name="ex_lekiwi_full__base_right_wheel_roller_16" body1="lekiwi_full" body2="base_right_wheel_roller_16" />
+    <exclude name="ex_base_right_wheel_link__base_right_wheel_roller_16" body1="base_right_wheel_link" body2="base_right_wheel_roller_16" />
+    <exclude name="ex_lekiwi_full__base_right_wheel_roller_17" body1="lekiwi_full" body2="base_right_wheel_roller_17" />
+    <exclude name="ex_base_right_wheel_link__base_right_wheel_roller_17" body1="base_right_wheel_link" body2="base_right_wheel_roller_17" />
+    <exclude name="ex_lekiwi_full__base_right_wheel_roller_18" body1="lekiwi_full" body2="base_right_wheel_roller_18" />
+    <exclude name="ex_base_right_wheel_link__base_right_wheel_roller_18" body1="base_right_wheel_link" body2="base_right_wheel_roller_18" />
+    <exclude name="ex_lekiwi_full__base_right_wheel_roller_19" body1="lekiwi_full" body2="base_right_wheel_roller_19" />
+    <exclude name="ex_base_right_wheel_link__base_right_wheel_roller_19" body1="base_right_wheel_link" body2="base_right_wheel_roller_19" />
+    <exclude name="ex_arm_gripper__wrist_camera_link" body1="arm_gripper" body2="wrist_camera_link" />
+    <exclude name="ex_arm_gripper__arm_moving_jaw_so101_v1" body1="arm_gripper" body2="arm_moving_jaw_so101_v1" />
+    <exclude name="ex_arm_wrist__arm_gripper" body1="arm_wrist" body2="arm_gripper" />
+    <exclude name="ex_arm_lower_arm__arm_wrist" body1="arm_lower_arm" body2="arm_wrist" />
+    <exclude name="ex_arm_upper_arm__arm_lower_arm" body1="arm_upper_arm" body2="arm_lower_arm" />
+    <exclude name="ex_arm_shoulder__arm_upper_arm" body1="arm_shoulder" body2="arm_upper_arm" />
+    <exclude name="ex_arm_base__arm_shoulder" body1="arm_base" body2="arm_shoulder" />
+    <exclude name="ex_lekiwi_full__arm_base" body1="lekiwi_full" body2="arm_base" />
+    <exclude name="ex_lekiwi_full__arm_shoulder" body1="lekiwi_full" body2="arm_shoulder" />
+    <exclude name="ex_arm_wrist__arm_moving_jaw_so101_v1" body1="arm_wrist" body2="arm_moving_jaw_so101_v1" />
+  </contact>
+  <actuator>
+    <velocity name="base_left_wheel_vel" joint="base_left_wheel" kv="5.0" forcerange="-1.35 1.35" ctrlrange="-6.00 6.00" />
+    <velocity name="base_back_wheel_vel" joint="base_back_wheel" kv="5.0" forcerange="-1.35 1.35" ctrlrange="-6.00 6.00" />
+    <velocity name="base_right_wheel_vel" joint="base_right_wheel" kv="5.0" forcerange="-1.35 1.35" ctrlrange="-6.00 6.00" />
+    <position name="arm_shoulder_pan" class="sts3215_arm" joint="arm_shoulder_pan" ctrlrange="-1.91986 1.91986" />
+    <position name="arm_shoulder_lift" class="sts3215_arm" joint="arm_shoulder_lift" ctrlrange="-1.74533 1.74533" />
+    <position name="arm_elbow_flex" class="sts3215_arm" joint="arm_elbow_flex" ctrlrange="-1.69000 1.69000" />
+    <position name="arm_wrist_flex" class="sts3215_arm" joint="arm_wrist_flex" ctrlrange="-1.65806 1.65806" />
+    <position name="arm_wrist_roll" class="sts3215_arm" joint="arm_wrist_roll" ctrlrange="-2.74385 2.84121" />
+    <position name="arm_gripper" class="sts3215_arm" joint="arm_gripper" ctrlrange="-0.17453 1.74533" />
+  </actuator>
+  <sensor>
+    <jointvel name="base_left_wheel_vel_sensor" joint="base_left_wheel" />
+    <jointvel name="base_back_wheel_vel_sensor" joint="base_back_wheel" />
+    <jointvel name="base_right_wheel_vel_sensor" joint="base_right_wheel" />
+    <jointpos name="arm_shoulder_pan_pos_sensor" joint="arm_shoulder_pan" />
+    <jointpos name="arm_shoulder_lift_pos_sensor" joint="arm_shoulder_lift" />
+    <jointpos name="arm_elbow_flex_pos_sensor" joint="arm_elbow_flex" />
+    <jointpos name="arm_wrist_flex_pos_sensor" joint="arm_wrist_flex" />
+    <jointpos name="arm_wrist_roll_pos_sensor" joint="arm_wrist_roll" />
+    <jointpos name="arm_gripper_pos_sensor" joint="arm_gripper" />
+    <accelerometer name="imu_accel" site="imu_site" />
+    <gyro name="imu_gyro" site="imu_site" />
+    <subtreecom name="lekiwi_full_com" body="lekiwi_full" />
+  </sensor>
+</mujoco>

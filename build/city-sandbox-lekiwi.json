@@ -1,0 +1,305 @@
+{
+  "schema_version": 1,
+  "scene": "city-sandbox",
+  "variant": "lekiwi_base",
+  "body_name": "mobile-lekiwi",
+  "arena": "city-sandbox-lekiwi.xml",
+  "source_config_sha256": "4e14cbbeadf88ea1a265bee1ea4c0e2838d5ca0cd9e875806572a8cab86a5820",
+  "robot_upstream_sha256": "c2442cc7410f922d6cefed059b915d39c11801aacc5d564b7c56708e3775b18f",
+  "spawn": {
+    "pos": [
+      0.6,
+      -1.5,
+      0.0
+    ],
+    "yaw_rad": 3.141592653589793,
+    "lidar_height_m": 0.157092,
+    "radius_m": 0.16
+  },
+  "circuit": {
+    "core_size_m": 3.6,
+    "lane_width_m": 0.45,
+    "tape_width_m": 0.048,
+    "road_total_width_m": 0.546,
+    "corner_radius_m": 0.9,
+    "corner_centers": {
+      "sw": [
+        -0.6,
+        -0.6
+      ],
+      "nw": [
+        -0.6,
+        0.6
+      ],
+      "ne": [
+        0.6,
+        0.6
+      ],
+      "se": [
+        0.6,
+        -0.6
+      ]
+    },
+    "straight_centerlines": {
+      "south_y": -1.5,
+      "west_x": -1.5,
+      "north_y": 1.5,
+      "east_x": 1.5,
+      "central_y": 0.3
+    },
+    "junction_turn_radius_m": 0.55,
+    "west_junction_center": [
+      -0.95,
+      -0.25
+    ],
+    "east_merge_center": [
+      0.95,
+      -0.25
+    ],
+    "stop_lines": {
+      "south_traffic_light": {
+        "orientation": "vertical_across_x",
+        "x": 0.24,
+        "y_min": -1.725,
+        "y_max": -1.275,
+        "width_m": 0.048
+      },
+      "west_junction": {
+        "orientation": "horizontal_across_y",
+        "y": -0.32,
+        "x_min": -1.725,
+        "x_max": -1.275,
+        "width_m": 0.048
+      }
+    },
+    "clearance_zones": {
+      "north_construction_bypass": {
+        "x_min": -0.85,
+        "x_max": 0.85,
+        "y_min": 0.58,
+        "y_max": 1.22,
+        "min_width_m": 0.6,
+        "description": "Obstruction-free >= 0.60 m inner holonomic strafing lane beside the North construction zone."
+      },
+      "central_parking_bay": {
+        "x_min": -0.3,
+        "x_max": 0.3,
+        "y_min": -0.6,
+        "y_max": 0.0,
+        "open_edge": "north",
+        "size_m": [
+          0.6,
+          0.6
+        ],
+        "description": "Obstruction-free 0.60 m x 0.60 m right-side parking bay off Central Cross-Street with open north entry."
+      }
+    }
+  },
+  "traffic_light": {
+    "gantry_x": -0.56,
+    "right_pillar_xy": [
+      -0.56,
+      -1.1
+    ],
+    "left_pillar_xy": [
+      -0.56,
+      -1.94
+    ],
+    "crossbar_bottom_z": 0.386,
+    "crossbar_top_z": 0.436,
+    "roadside_lenses": [
+      {
+        "name": "traffic_light_red",
+        "color": "red",
+        "material": "mat_tl_red",
+        "pos": [
+          -0.522,
+          -1.1,
+          0.264
+        ],
+        "radius_m": 0.02
+      },
+      {
+        "name": "traffic_light_yellow",
+        "color": "yellow",
+        "material": "mat_tl_yellow",
+        "pos": [
+          -0.522,
+          -1.1,
+          0.212
+        ],
+        "radius_m": 0.02
+      },
+      {
+        "name": "traffic_light_green",
+        "color": "green",
+        "material": "mat_tl_green",
+        "pos": [
+          -0.522,
+          -1.1,
+          0.16
+        ],
+        "radius_m": 0.02
+      }
+    ],
+    "gantry_lenses": [
+      {
+        "name": "traffic_light_gantry_red",
+        "color": "red",
+        "material": "mat_tl_red",
+        "pos": [
+          -0.522,
+          -1.61,
+          0.411
+        ],
+        "radius_m": 0.017
+      },
+      {
+        "name": "traffic_light_gantry_yellow",
+        "color": "yellow",
+        "material": "mat_tl_yellow",
+        "pos": [
+          -0.522,
+          -1.5,
+          0.411
+        ],
+        "radius_m": 0.017
+      },
+      {
+        "name": "traffic_light_gantry_green",
+        "color": "green",
+        "material": "mat_tl_green",
+        "pos": [
+          -0.522,
+          -1.39,
+          0.411
+        ],
+        "radius_m": 0.017
+      }
+    ],
+    "initial_state": "red",
+    "cycle_s": {
+      "red": 10.0,
+      "green": 10.0,
+      "yellow": 3.0
+    }
+  },
+  "road_signs": [
+    {
+      "name": "west_junction_sign",
+      "geom_name": "junction_sign_face",
+      "sign_type": "straight",
+      "shape": "circle",
+      "post_xy": [
+        -1.1,
+        0.66
+      ],
+      "facing_normal": [
+        0.0,
+        -1.0,
+        0.0
+      ],
+      "board_width_m": 0.156,
+      "board_height_m": 0.156,
+      "board_bottom_z": 0.102,
+      "center_z": 0.18,
+      "default_material": "mat_sign_straight",
+      "switchable_materials": {
+        "straight": {
+          "sign_type": "straight",
+          "material": "mat_sign_straight"
+        },
+        "right_turn": {
+          "sign_type": "right_turn",
+          "material": "mat_sign_right_turn"
+        }
+      }
+    },
+    {
+      "name": "central_parking_sign",
+      "geom_name": "parking_sign_face",
+      "sign_type": "parking",
+      "shape": "rounded_square",
+      "post_xy": [
+        0.4,
+        -0.1
+      ],
+      "facing_normal": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "board_width_m": 0.15,
+      "board_height_m": 0.15,
+      "board_bottom_z": 0.105,
+      "center_z": 0.18,
+      "default_material": "mat_sign_parking"
+    },
+    {
+      "name": "north_construction_sign",
+      "geom_name": "construction_sign_face",
+      "sign_type": "construction",
+      "shape": "triangle",
+      "post_xy": [
+        0.06,
+        1.89
+      ],
+      "facing_normal": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "board_width_m": 0.16,
+      "board_height_m": 0.142,
+      "board_bottom_z": 0.109,
+      "center_z": 0.18,
+      "default_material": "mat_sign_construction"
+    }
+  ],
+  "construction_zone": {
+    "cones": [
+      {
+        "name": "construction_cone_0",
+        "xy": [
+          0.0,
+          1.5
+        ],
+        "height_m": 0.28,
+        "base_size_m": 0.14,
+        "lidar_radius_m": 0.044
+      },
+      {
+        "name": "construction_cone_1",
+        "xy": [
+          0.15,
+          1.37
+        ],
+        "height_m": 0.28,
+        "base_size_m": 0.14,
+        "lidar_radius_m": 0.044
+      },
+      {
+        "name": "construction_cone_2",
+        "xy": [
+          0.15,
+          1.63
+        ],
+        "height_m": 0.28,
+        "base_size_m": 0.14,
+        "lidar_radius_m": 0.044
+      }
+    ],
+    "barricade": {
+      "name": "construction_barricade",
+      "xy": [
+        0.29,
+        1.5
+      ],
+      "size_xyz": [
+        0.1,
+        0.36,
+        0.3
+      ]
+    }
+  }
+}
