@@ -2,7 +2,7 @@
   "name": "city-sandbox",
   "kind": "sim",
   "engine": "mujoco",
-  "label": "Virtual City Sandbox (6.0 m x 6.0 m, S2-LeKiwi Smart-City Circuit)",
+  "label": "Virtual City Sandbox (6.0 m x 6.0 m, S2-LeKiwi Circuit + S6-Kite1 Rooftop Helipads)",
   "label_zh": "虚拟城市沙盘（6m × 6m 智能城市场景）",
   "max_robots": 1,
   "cover": "/worlds/city-sandbox/cover.webp",
@@ -21,7 +21,8 @@
   "assets_root": "nerv-assets",
   "supports": {
     "mobile-lekiwi": "build/city-sandbox-lekiwi.xml",
-    "mobile-manipulator-lekiwi": "build/city-sandbox-lekiwi-full.xml"
+    "mobile-manipulator-lekiwi": "build/city-sandbox-lekiwi-full.xml",
+    "drone-kite1": "build/city-sandbox-kite1.xml"
   },
   "spawn": {
     "pos": [
@@ -29,7 +30,33 @@
       -1.5,
       0.0
     ],
-    "yaw_rad": 3.141592653589793
+    "yaw_rad": 3.141592653589793,
+    "by_body": {
+      "mobile-lekiwi": {
+        "pos": [
+          0.6,
+          -1.5,
+          0.0
+        ],
+        "yaw_rad": 3.141592653589793
+      },
+      "mobile-manipulator-lekiwi": {
+        "pos": [
+          0.6,
+          -1.5,
+          0.0
+        ],
+        "yaw_rad": 3.141592653589793
+      },
+      "drone-kite1": {
+        "pos": [
+          0.88,
+          -2.52,
+          0.96
+        ],
+        "yaw_rad": 1.5707963267948966
+      }
+    }
   },
   "command": [
     "nerv-world-ros2",

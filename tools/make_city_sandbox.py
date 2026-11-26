@@ -53,7 +53,7 @@ def main(argv: list[str] | None = None) -> int:
     )
     parser.add_argument(
         "--variant",
-        choices=("lekiwi_base", "lekiwi_full", "all"),
+        choices=("lekiwi_base", "lekiwi_full", "kite1", "all"),
         default="all",
     )
     args = parser.parse_args(argv)

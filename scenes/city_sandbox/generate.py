@@ -3,6 +3,7 @@
 Produces:
   - build/city-sandbox-lekiwi.xml (+ .json metadata)       for mobile-lekiwi (lekiwi_base)
   - build/city-sandbox-lekiwi-full.xml (+ .json metadata)  for mobile-manipulator-lekiwi (lekiwi_full)
+  - build/city-sandbox-kite1.xml (+ .json metadata)        for drone-kite1 (kite1)
   - city-sandbox/world.yaml and city-sandbox/guidance.md
 
 Enforces nerv-assets geom-group discipline:
@@ -90,7 +91,7 @@ def build_variant(variant_key: str, cfg: dict, output: Path | None = None) -> di
     robot_xml_path = (ROOT / vspec["model"]).resolve()
     if not robot_xml_path.is_file():
         raise FileNotFoundError(
-            f"Missing imported robot MJCF {robot_xml_path}; run robots/lekiwi/import_lekiwi.py first."
+            f"Missing imported robot MJCF {robot_xml_path}; run the robot importer script first."
         )
 
     robot_root = ET.parse(robot_xml_path).getroot()
@@ -208,6 +209,7 @@ def build_variant(variant_key: str, cfg: dict, output: Path | None = None) -> di
         "tex_skyline_glass": ROOT / "textures" / "residences" / "city" / "glass.png",
         "tex_skyline_stone": ROOT / "textures" / "residences" / "city" / "stone.png",
         "tex_outer_surround": TEX_DIR / "outer_surround.png",
+        "tex_helipad_deck": TEX_DIR / "helipad_deck.png",
     }
     for tname, tpath in tex_files.items():
         if not tpath.is_file():
@@ -239,6 +241,7 @@ def build_variant(variant_key: str, cfg: dict, output: Path | None = None) -> di
         ("mat_sign_right_turn", "tex_sign_right_turn", 0.10, 0.25, 0.0, 0.28),
         ("mat_sign_parking", "tex_sign_parking", 0.10, 0.25, 0.0, 0.28),
         ("mat_sign_construction", "tex_sign_construction", 0.10, 0.25, 0.0, 0.28),
+        ("mat_helipad_deck", "tex_helipad_deck", 0.12, 0.22, 0.0, 0.04),
     ]
     for mname, tname, spec, shin, refl, emis in mat_specs:
         element(
@@ -308,6 +311,7 @@ def build_variant(variant_key: str, cfg: dict, output: Path | None = None) -> di
         ("city_construction_barricade", "mat_barricade_hazard"),
         ("city_skyline_glass", "mat_skyline_glass"),
         ("city_skyline_stone", "mat_skyline_stone"),
+        ("city_helipads", "mat_helipad_deck"),
     ]
     for mkey, _ in city_mesh_pairs:
         mpath = MESH_DIR / f"{mkey}.obj"
@@ -429,11 +433,12 @@ def build_variant(variant_key: str, cfg: dict, output: Path | None = None) -> di
         friction=[1.0, 0.01, 0.001],
     )
 
-    # 2. Buildings & central plaza clock tower colliders
+    # 2. Buildings, rooftop helipads, parapets, penthouses, pitched roofs, HVAC & central plaza clock tower colliders
     for b in cfg["buildings"]:
         cx, cy = b["xy"]
         sx, sy = b["size_xy"]
         h = float(b["height_m"])
+        roof_kind = b["roof"]
         element(
             world,
             "geom",
@@ -443,6 +448,66 @@ def build_variant(variant_key: str, cfg: dict, output: Path | None = None) -> di
             pos=[cx, cy, h * 0.5],
             size=[sx * 0.5, sy * 0.5, h * 0.5],
         )
+        # 3D rooftop airspace colliders (opaque group 4)
+        if roof_kind == "flat":
+            # Dressed parapet coping walls (z = h .. h + 0.034 m)
+            pt = 0.028
+            ph = 0.034
+            element(world, "geom", name=f"col_{b['id']}_parapet_n", **{"class": "city_collision"}, type="box", pos=[cx, cy + sy * 0.5 - pt * 0.5, h + ph * 0.5], size=[sx * 0.5, pt * 0.5, ph * 0.5])
+            element(world, "geom", name=f"col_{b['id']}_parapet_s", **{"class": "city_collision"}, type="box", pos=[cx, cy - sy * 0.5 + pt * 0.5, h + ph * 0.5], size=[sx * 0.5, pt * 0.5, ph * 0.5])
+            element(world, "geom", name=f"col_{b['id']}_parapet_w", **{"class": "city_collision"}, type="box", pos=[cx - sx * 0.5 + pt * 0.5, cy, h + ph * 0.5], size=[pt * 0.5, (sy - 2 * pt) * 0.5, ph * 0.5])
+            element(world, "geom", name=f"col_{b['id']}_parapet_e", **{"class": "city_collision"}, type="box", pos=[cx + sx * 0.5 - pt * 0.5, cy, h + ph * 0.5], size=[pt * 0.5, (sy - 2 * pt) * 0.5, ph * 0.5])
+        elif roof_kind == "stepped":
+            ph_sx, ph_sy = sx * 0.62, sy * 0.62
+            ph_h = min(0.18, h * 0.22) + 0.026
+            element(
+                world,
+                "geom",
+                name=f"col_{b['id']}_penthouse",
+                **{"class": "city_collision"},
+                type="box",
+                pos=[cx, cy, h + ph_h * 0.5],
+                size=[ph_sx * 0.5, ph_sy * 0.5, ph_h * 0.5],
+            )
+        elif roof_kind in ("gable", "hip"):
+            roof_h = min(0.16, min(sx, sy) * 0.24)
+            element(
+                world,
+                "geom",
+                name=f"col_{b['id']}_roof",
+                **{"class": "city_collision"},
+                type="box",
+                pos=[cx, cy, h + roof_h * 0.5],
+                size=[sx * 0.48, sy * 0.48, roof_h * 0.5],
+            )
+        # Rooftop helipad landing deck cylinder (top strictly flush at z = deck_z_m = h + 0.040 m)
+        if b.get("helipad") and roof_kind == "flat":
+            hp = b["helipad"]
+            rad = float(hp["diameter_m"]) * 0.5
+            z_deck = float(hp["deck_z_m"])
+            slab_h = z_deck - h
+            element(
+                world,
+                "geom",
+                name=f"col_helipad_{hp['id'].lower()}",
+                **{"class": "city_collision"},
+                type="cylinder",
+                pos=[cx, cy, h + slab_h * 0.5],
+                size=[rad, slab_h * 0.5],
+                friction=[1.0, 0.01, 0.001],
+            )
+        # Rooftop mechanical HVAC collider (opaque group 4)
+        if b.get("hvac") and roof_kind in ("flat", "stepped"):
+            z_hvac = h + (min(0.18, h * 0.22) + 0.026 if roof_kind == "stepped" else 0.012)
+            element(
+                world,
+                "geom",
+                name=f"col_{b['id']}_hvac",
+                **{"class": "city_collision"},
+                type="box",
+                pos=[cx, cy, z_hvac + 0.026],
+                size=[sx * 0.24, sy * 0.18, 0.026],
+            )
     mon = cfg["central_monument"]
     element(
         world,
@@ -453,11 +518,21 @@ def build_variant(variant_key: str, cfg: dict, output: Path | None = None) -> di
         pos=[mon["xy"][0], mon["xy"][1], mon["height_m"] * 0.5],
         size=[mon["base_size_xy"][0] * 0.5, mon["base_size_xy"][1] * 0.5, mon["height_m"] * 0.5],
     )
+    element(
+        world,
+        "geom",
+        name=f"col_{mon['id']}_spire",
+        **{"class": "city_collision"},
+        type="box",
+        pos=[mon["xy"][0], mon["xy"][1], mon["height_m"] + 0.025],
+        size=[mon["base_size_xy"][0] * 0.34, mon["base_size_xy"][1] * 0.34, 0.032],
+    )
 
-    # 3. Tree trunks, streetlamps, parked cars, benches, signposts, traffic light gantry
+    # 3. Tree trunks + clamped aerial canopy colliders, streetlamps, parked cars, benches, signposts, traffic light gantry
     for tree in cfg["trees"]:
         tx, ty = tree["xy"]
         th = float(tree["height_m"])
+        cr = float(tree["canopy_r"])
         element(
             world,
             "geom",
@@ -466,6 +541,17 @@ def build_variant(variant_key: str, cfg: dict, output: Path | None = None) -> di
             type="cylinder",
             pos=[tx, ty, th * 0.35],
             size=[0.026, th * 0.35],
+        )
+        # Aerial tree canopy collider clamped strictly z_bot >= 0.175 m (> LeKiwi lidar_z = 0.1571 m!)
+        canopy_z = max(th * 0.72, 0.175 + cr)
+        element(
+            world,
+            "geom",
+            name=f"col_{tree['id']}_canopy",
+            **{"class": "city_collision"},
+            type="sphere",
+            pos=[tx, ty, canopy_z],
+            size=[cr],
         )
     for lamp in cfg["streetlamps"]:
         lx, ly = lamp["xy"]
@@ -633,8 +719,8 @@ def build_variant(variant_key: str, cfg: dict, output: Path | None = None) -> di
     ):
         element(world, "geom", name=wname, **{"class": "city_collision"}, type="box", pos=wpos, size=wsz)
 
-    # Attach LeKiwi robot root body with freejoint at configured South straight start pose
-    spawn = cfg["robot"]["spawn"]
+    # Attach robot root body with freejoint at variant-specific spawn pose (fallback to default ground spawn)
+    spawn = vspec.get("spawn", cfg["robot"]["spawn"])
     robot_world = robot_root.find("worldbody")
     attached = False
     for child in robot_world:
@@ -658,6 +744,12 @@ def build_variant(variant_key: str, cfg: dict, output: Path | None = None) -> di
     ET.indent(model, space="  ")
     ET.ElementTree(model).write(out_path, encoding="utf-8", xml_declaration=True)
 
+    upstream_manifest = ROOT / vspec.get("upstream_manifest", "robots/lekiwi/UPSTREAM.json")
+    helipads = [
+        {"building_id": b["id"], "xy": b["xy"], **b["helipad"]}
+        for b in cfg["buildings"]
+        if b.get("helipad")
+    ]
     metadata = {
         "schema_version": 1,
         "scene": cfg["name"],
@@ -665,12 +757,13 @@ def build_variant(variant_key: str, cfg: dict, output: Path | None = None) -> di
         "body_name": vspec["body_name"],
         "arena": out_path.name,
         "source_config_sha256": hashlib.sha256(CONFIG_PATH.read_bytes()).hexdigest(),
-        "robot_upstream_sha256": hashlib.sha256((ROOT / "robots/lekiwi/UPSTREAM.json").read_bytes()).hexdigest(),
+        "robot_upstream_sha256": hashlib.sha256(upstream_manifest.read_bytes()).hexdigest(),
         "spawn": spawn,
         "circuit": cfg["circuit"],
         "traffic_light": cfg["traffic_light"],
         "road_signs": cfg["road_signs"],
         "construction_zone": cfg["construction_zone"],
+        "helipads": helipads,
     }
     out_path.with_suffix(".json").write_text(json.dumps(metadata, indent=2) + "\n", encoding="utf-8")
     return metadata
@@ -680,19 +773,69 @@ def write_world_descriptor(cfg: dict) -> Path:
     """Emit nerv-assets/city-sandbox/world.yaml and guidance.md."""
     world_dir = ROOT / cfg["name"]
     world_dir.mkdir(parents=True, exist_ok=True)
+    default_spawn = {
+        "pos": cfg["robot"]["spawn"]["pos"],
+        "yaw_rad": cfg["robot"]["spawn"]["yaw_rad"],
+    }
+    by_body = {}
+    for v in cfg["robot"]["variants"].values():
+        sp = v.get("spawn", cfg["robot"]["spawn"])
+        by_body[v["body_name"]] = {"pos": sp["pos"], "yaw_rad": sp["yaw_rad"]}
+
+    yaml_path = world_dir / "world.yaml"
+    existing_catalog: dict = {}
+    if yaml_path.is_file():
+        try:
+            prev = json.loads(yaml_path.read_text(encoding="utf-8"))
+            if isinstance(prev, dict):
+                for key in (
+                    "label_zh",
+                    "max_robots",
+                    "cover",
+                    "description",
+                    "description_zh",
+                    "highlights",
+                    "highlights_zh",
+                ):
+                    if key in prev:
+                        existing_catalog[key] = prev[key]
+        except Exception:
+            existing_catalog = {}
+
+    catalog_defaults = {
+        "label_zh": "虚拟城市沙盘（6m × 6m 智能城市场景 · 地面环路 + 屋顶停机坪）",
+        "max_robots": 1,
+        "cover": "/worlds/city-sandbox/cover.webp",
+        "description": "A 6.0 m x 6.0 m miniature smart-city arena with two-way lanes, real road signs, dynamic traffic lights, switchable junction signage, LiDAR obstacles, dual rooftop helipads (H1/H2), and a live ROS 2 Jazzy bridge.",
+        "description_zh": "6.0 m × 6.0 m 城市智能微型沙盘，配备双向车道、标准交通标志、动态红绿灯、可切换路口指示牌、激光雷达障碍物、屋顶双停机坪（H1/H2）与原生 ROS 2 Jazzy 仿真桥接。",
+        "highlights": [
+            "Two-way urban circuit with intersections and crosswalks",
+            "Interactive traffic lights and dynamic junction sign controls",
+            "Dual elevated rooftop helipads (H1/H2) and full 3D airspace colliders",
+            "360-degree planar LiDAR, downward ToF rangefinder, and ROS 2 topic/odometry bridge",
+        ],
+        "highlights_zh": [
+            "双向城市环路、十字路口与人行横道",
+            "支持实时切换红绿灯与路口方向路牌",
+            "双高架屋顶停机坪（H1/H2）与完整 3D 空中碰撞体",
+            "360° 平面激光雷达、下视 ToF 测距与原生 ROS 2 话题桥接",
+        ],
+    }
+
     descriptor = {
         "name": cfg["name"],
         "kind": "sim",
         "engine": "mujoco",
         "label": cfg["label"],
+        **{k: existing_catalog.get(k, v) for k, v in catalog_defaults.items()},
         "assets_root": "nerv-assets",
         "supports": {
             v["body_name"]: v["output"]
             for v in cfg["robot"]["variants"].values()
         },
         "spawn": {
-            "pos": cfg["robot"]["spawn"]["pos"],
-            "yaw_rad": cfg["robot"]["spawn"]["yaw_rad"],
+            **default_spawn,
+            "by_body": by_body,
         },
         "command": [
             "nerv-world-ros2",
@@ -719,14 +862,14 @@ def write_world_descriptor(cfg: dict) -> Path:
             **cfg["runtime"],
         },
     }
-    yaml_path = world_dir / "world.yaml"
-    yaml_path.write_text(json.dumps(descriptor, indent=2) + "\n", encoding="utf-8")
+    yaml_path.write_text(json.dumps(descriptor, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
     guidance_text = (
         "# Virtual City Sandbox (`city-sandbox`)\n\n"
         "A 6.0 m x 6.0 m miniature smart-city arena built around the S2-LeKiwi 3.6 m x 3.6 m\n"
-        "clockwise \"日\" autonomous-driving circuit.\n\n"
-        "## Circuit Landmarks\n"
+        "clockwise \"日\" autonomous-driving circuit and dual elevated rooftop helipads for\n"
+        "S6-Kite1 (`drone-kite1`).\n\n"
+        "## Ground Circuit Landmarks (S2-LeKiwi)\n"
         "- **South Straight (Start & Dynamic Traffic Light)**: Stop before the 48 mm red stop line\n"
         "  when the signal is red or yellow; proceed on green.\n"
         "- **West T-Junction**: Stop before the red line and read the blue circular regulatory\n"
@@ -739,11 +882,23 @@ def write_world_descriptor(cfg: dict) -> Path:
         "  forward, `+Y` left).\n"
         "- **Central Cross-Street & Parking Bay**: Read the blue `P` parking sign and strafe\n"
         "  right (`-Y`) into the open-entry `0.60 m x 0.60 m` white-bordered parking bay.\n\n"
+        "## Rooftop Helipads & 3D Airspace (S6-Kite1)\n"
+        "- **Primary Helipad H1 (`b_s_tech` rooftop)**: 0.56 m circular landing deck flush at\n"
+        "  `z = 0.960 m` (+6 mm above parapet coping), centered at `[0.88, -2.52]`, overlooking\n"
+        "  the South straight and central plaza.\n"
+        "- **Secondary Helipad H2 (`b_n_lofts` rooftop)**: 0.56 m circular landing deck flush at\n"
+        "  `z = 0.760 m`, centered at `[-1.22, 2.54]`, forming a 5.48 m cross-city flight corridor\n"
+        "  with 0.20 m elevation change over the central clock tower.\n"
+        "- **Full 3D Airspace Colliders**: Parapets, stepped penthouses, pitched roofs, rooftop\n"
+        "  HVAC units, and tree canopies (`z_bot >= 0.175 m`) are solid group-4 colliders.\n\n"
         "## Sensor & Control Boundaries\n"
-        "- Agents observe only onboard camera (`/front_camera/image_raw`), 2D LiDAR (`/scan`),\n"
-        "  IMU (`/imu/data`), and wheel odometry (`/base_controller/odom`). Operator cameras and\n"
-        "  ground-truth world coordinates are never agent observations.\n"
-        "- This world provides physics and sensor simulation only; no driving policy is bundled.\n"
+        "- Ground robots observe only onboard camera (`/front_camera/image_raw`), 2D LiDAR\n"
+        "  (`/scan`), IMU (`/imu/data`), and wheel odometry (`/base_controller/odom`).\n"
+        "- `drone-kite1` observes only onboard front camera (`/front_camera/image_raw`),\n"
+        "  downward 2.5 m ToF rangefinder (`/range/down`), IMU (`/imu/data`), and 3D odometry\n"
+        "  (`/base_controller/odom`). Operator cameras and ground-truth coordinates are never\n"
+        "  agent observations.\n"
+        "- This world provides physics and sensor simulation only; no policy is bundled.\n"
     )
     (world_dir / "guidance.md").write_text(guidance_text, encoding="utf-8")
     return yaml_path
@@ -753,9 +908,9 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
         "--variant",
-        choices=("lekiwi_base", "lekiwi_full", "all"),
+        choices=("lekiwi_base", "lekiwi_full", "kite1", "all"),
         default="all",
-        help="Which LeKiwi variant scene(s) to build.",
+        help="Which robot variant scene(s) to build.",
     )
     parser.add_argument("--config", type=Path, default=CONFIG_PATH)
     args = parser.parse_args(argv)

@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="utf-8"?>
+<mujoco model="kite1">
+  <!-- Pure reusable MuJoCo MJCF for S6-Kite1 (木鸢一号, REP-103 +X forward, +Y left, +Z up; landing pads flush at z=0.000 m). Single-source generated from config/design_params.json. No floor/lights/freejoint baked in; attach via MjSpec/scene compiler. Mass (0.2864 kg) is CadQuery solid + datasheet estimate pending physical prototype weighing. -->
+  <compiler angle="radian" meshdir="meshes" autolimits="true" />
+  <default>
+    <default class="kite1">
+      <default class="kite1_visual">
+        <geom group="2" type="mesh" contype="0" conaffinity="0" density="0" mass="0" />
+      </default>
+      <default class="kite1_collision">
+        <geom group="3" contype="1" conaffinity="1" condim="3" density="0" mass="0" friction="0.85 0.01 0.001" solref="0.005 1" solimp="0.95 0.99 0.001" rgba="0.22 0.72 0.42 1.0" />
+      </default>
+      <default class="kite1_rotor">
+        <joint type="hinge" axis="0 0 1" damping="0.0005" armature="0.00001" />
+      </default>
+    </default>
+  </default>
+  <asset>
+    <material name="kite1_carbon" rgba="0.11 0.12 0.135 1" roughness="0.34" metallic="0.18" />
+    <material name="kite1_graphite_pa12" rgba="0.22 0.24 0.27 1" roughness="0.58" metallic="0.02" />
+    <material name="kite1_tpu_dark" rgba="0.13 0.14 0.16 1" roughness="0.72" metallic="0.0" />
+    <material name="kite1_copper_accent" rgba="0.86 0.38 0.12 1" roughness="0.40" metallic="0.12" />
+    <material name="kite1_nylon" rgba="0.86 0.85 0.82 1" roughness="0.50" metallic="0.0" />
+    <material name="kite1_motor_gunmetal" rgba="0.42 0.45 0.50 1" roughness="0.30" metallic="0.72" />
+    <material name="kite1_carrier_black" rgba="0.07 0.08 0.095 1" roughness="0.32" metallic="0.22" />
+    <material name="kite1_pcb_emerald" rgba="0.08 0.30 0.18 1" roughness="0.36" metallic="0.10" />
+    <material name="kite1_aluminum" rgba="0.76 0.78 0.82 1" roughness="0.24" metallic="0.86" />
+    <material name="kite1_charcoal" rgba="0.15 0.16 0.19 1" roughness="0.44" metallic="0.10" />
+    <mesh name="kite1_top_plate" file="kite1_top_plate.stl" inertia="shell" />
+    <mesh name="kite1_duct_quad" file="kite1_duct_quad.stl" inertia="shell" />
+    <mesh name="kite1_landing_pads" file="kite1_landing_pads.stl" inertia="shell" />
+    <mesh name="kite1_canopy" file="kite1_canopy.stl" inertia="shell" />
+    <mesh name="kite1_battery_bridge" file="kite1_battery_bridge.stl" inertia="shell" />
+    <mesh name="kite1_nylon_standoffs" file="kite1_nylon_standoffs.stl" inertia="shell" />
+    <mesh name="kite1_motors" file="kite1_motors.stl" inertia="shell" />
+    <mesh name="kite1_carrier_pcb" file="kite1_carrier_pcb.stl" inertia="shell" />
+    <mesh name="kite1_radxa_pcb" file="kite1_radxa_pcb.stl" inertia="shell" />
+    <mesh name="kite1_heatsink" file="kite1_heatsink.stl" inertia="shell" />
+    <mesh name="kite1_avionics_dark" file="kite1_avionics_dark.stl" inertia="shell" />
+    <mesh name="kite1_prop_ccw" file="kite1_prop_ccw.stl" inertia="shell" />
+    <mesh name="kite1_prop_cw" file="kite1_prop_cw.stl" inertia="shell" />
+  </asset>
+  <worldbody>
+    <body name="kite1" childclass="kite1">
+      <inertial pos="0.00013 -0.00024 0.0352" mass="0.279200" diaginertia="0.00084 0.00086 0.00148" />
+      <geom name="kite1_top_plate_vis" class="kite1_visual" mesh="kite1_top_plate" material="kite1_carbon" />
+      <geom name="kite1_duct_quad_vis" class="kite1_visual" mesh="kite1_duct_quad" material="kite1_graphite_pa12" />
+      <geom name="kite1_landing_pads_vis" class="kite1_visual" mesh="kite1_landing_pads" material="kite1_tpu_dark" />
+      <geom name="kite1_canopy_vis" class="kite1_visual" mesh="kite1_canopy" material="kite1_copper_accent" />
+      <geom name="kite1_battery_bridge_vis" class="kite1_visual" mesh="kite1_battery_bridge" material="kite1_graphite_pa12" />
+      <geom name="kite1_nylon_standoffs_vis" class="kite1_visual" mesh="kite1_nylon_standoffs" material="kite1_nylon" />
+      <geom name="kite1_motors_vis" class="kite1_visual" mesh="kite1_motors" material="kite1_motor_gunmetal" />
+      <geom name="kite1_carrier_pcb_vis" class="kite1_visual" mesh="kite1_carrier_pcb" material="kite1_carrier_black" />
+      <geom name="kite1_radxa_pcb_vis" class="kite1_visual" mesh="kite1_radxa_pcb" material="kite1_pcb_emerald" />
+      <geom name="kite1_heatsink_vis" class="kite1_visual" mesh="kite1_heatsink" material="kite1_aluminum" />
+      <geom name="kite1_avionics_dark_vis" class="kite1_visual" mesh="kite1_avionics_dark" material="kite1_charcoal" />
+      <geom name="kite1_duct_0_col" class="kite1_collision" type="cylinder" pos="0.055 -0.055 0.013" size="0.045 0.009" />
+      <geom name="kite1_landing_pad_0_col" class="kite1_collision" type="cylinder" pos="0.0875 -0.0875 0.002" size="0.012 0.002" />
+      <geom name="kite1_duct_1_col" class="kite1_collision" type="cylinder" pos="-0.055 0.055 0.013" size="0.045 0.009" />
+      <geom name="kite1_landing_pad_1_col" class="kite1_collision" type="cylinder" pos="-0.0875 0.0875 0.002" size="0.012 0.002" />
+      <geom name="kite1_duct_2_col" class="kite1_collision" type="cylinder" pos="0.055 0.055 0.013" size="0.045 0.009" />
+      <geom name="kite1_landing_pad_2_col" class="kite1_collision" type="cylinder" pos="0.0875 0.0875 0.002" size="0.012 0.002" />
+      <geom name="kite1_duct_3_col" class="kite1_collision" type="cylinder" pos="-0.055 -0.055 0.013" size="0.045 0.009" />
+      <geom name="kite1_landing_pad_3_col" class="kite1_collision" type="cylinder" pos="-0.0875 -0.0875 0.002" size="0.012 0.002" />
+      <geom name="kite1_core_col" class="kite1_collision" type="box" pos="0.004 0 0.048" size="0.046 0.025 0.022" />
+      <site name="base_link_site" group="4" type="sphere" pos="0 0 0.027" size="0.005" rgba="0.15 0.80 0.85 1.0" />
+      <site name="imu_site" group="4" type="box" pos="0 0 0.021" size="0.008 0.008 0.002" rgba="0.15 0.80 0.85 1.0" />
+      <site name="tof_down_site" group="4" type="cylinder" pos="0 0 0.0065" quat="0 1 0 0" size="0.004 0.002" rgba="0.95 0.25 0.25 1.0" />
+      <site name="optical_flow_site" group="4" type="cylinder" pos="0 0 0.0065" quat="0 1 0 0" size="0.004 0.002" rgba="0.95 0.60 0.15 1.0" />
+      <site name="front_camera_site" group="4" type="box" pos="0.08194 0.0 0.04731" size="0.005 0.008 0.008" rgba="0.95 0.25 0.25 1.0" />
+      <camera name="front_camera" pos="0.08194 0.0 0.04731" quat="-0.54167522 -0.45451948 0.45451948 0.54167522" fovy="50.0" />
+      <site name="rotor_0_site" group="4" type="cylinder" pos="0.0550 -0.0550 0.0122" size="0.006 0.002" rgba="0.92 0.45 0.10 1.0" />
+      <body name="rotor_0_link" pos="0.0550 -0.0550 0.0122">
+        <joint name="rotor_0_joint" class="kite1_rotor" />
+        <inertial pos="0 0 0" mass="0.001800" diaginertia="1.5e-07 1.5e-07 3.0e-07" />
+        <geom name="rotor_0_prop_vis" class="kite1_visual" mesh="kite1_prop_ccw" material="kite1_charcoal" />
+      </body>
+      <site name="rotor_1_site" group="4" type="cylinder" pos="-0.0550 0.0550 0.0122" size="0.006 0.002" rgba="0.92 0.45 0.10 1.0" />
+      <body name="rotor_1_link" pos="-0.0550 0.0550 0.0122">
+        <joint name="rotor_1_joint" class="kite1_rotor" />
+        <inertial pos="0 0 0" mass="0.001800" diaginertia="1.5e-07 1.5e-07 3.0e-07" />
+        <geom name="rotor_1_prop_vis" class="kite1_visual" mesh="kite1_prop_ccw" material="kite1_charcoal" />
+      </body>
+      <site name="rotor_2_site" group="4" type="cylinder" pos="0.0550 0.0550 0.0122" size="0.006 0.002" rgba="0.92 0.45 0.10 1.0" />
+      <body name="rotor_2_link" pos="0.0550 0.0550 0.0122">
+        <joint name="rotor_2_joint" class="kite1_rotor" />
+        <inertial pos="0 0 0" mass="0.001800" diaginertia="1.5e-07 1.5e-07 3.0e-07" />
+        <geom name="rotor_2_prop_vis" class="kite1_visual" mesh="kite1_prop_cw" material="kite1_charcoal" />
+      </body>
+      <site name="rotor_3_site" group="4" type="cylinder" pos="-0.0550 -0.0550 0.0122" size="0.006 0.002" rgba="0.92 0.45 0.10 1.0" />
+      <body name="rotor_3_link" pos="-0.0550 -0.0550 0.0122">
+        <joint name="rotor_3_joint" class="kite1_rotor" />
+        <inertial pos="0 0 0" mass="0.001800" diaginertia="1.5e-07 1.5e-07 3.0e-07" />
+        <geom name="rotor_3_prop_vis" class="kite1_visual" mesh="kite1_prop_cw" material="kite1_charcoal" />
+      </body>
+    </body>
+  </worldbody>
+  <actuator>
+    <general name="rotor_0_thrust" site="rotor_0_site" gear="0 0 1 0 0 -0.016" ctrllimited="true" ctrlrange="0 2.206" />
+    <general name="rotor_1_thrust" site="rotor_1_site" gear="0 0 1 0 0 -0.016" ctrllimited="true" ctrlrange="0 2.206" />
+    <general name="rotor_2_thrust" site="rotor_2_site" gear="0 0 1 0 0 0.016" ctrllimited="true" ctrlrange="0 2.206" />
+    <general name="rotor_3_thrust" site="rotor_3_site" gear="0 0 1 0 0 0.016" ctrllimited="true" ctrlrange="0 2.206" />
+    <velocity name="rotor_0_spin" joint="rotor_0_joint" kv="0.001" ctrllimited="true" ctrlrange="-600 600" />
+    <velocity name="rotor_1_spin" joint="rotor_1_joint" kv="0.001" ctrllimited="true" ctrlrange="-600 600" />
+    <velocity name="rotor_2_spin" joint="rotor_2_joint" kv="0.001" ctrllimited="true" ctrlrange="-600 600" />
+    <velocity name="rotor_3_spin" joint="rotor_3_joint" kv="0.001" ctrllimited="true" ctrlrange="-600 600" />
+  </actuator>
+  <sensor>
+    <accelerometer name="imu_accel" site="imu_site" />
+    <gyro name="imu_gyro" site="imu_site" />
+    <rangefinder name="tof_down_range" site="tof_down_site" cutoff="2.5" />
+    <subtreecom name="kite1_com" body="kite1" />
+  </sensor>
+</mujoco>

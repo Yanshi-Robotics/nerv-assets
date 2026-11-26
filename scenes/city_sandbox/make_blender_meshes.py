@@ -600,6 +600,7 @@ def build_architecture(cfg: dict) -> dict[str, int]:
     bm_awnings = bmesh.new()
     bm_curbs = bmesh.new()
     bm_metal = bmesh.new()
+    bm_helipads = bmesh.new()
 
     for b_idx, b in enumerate(cfg["buildings"]):
         cx, cy = b["xy"]
@@ -691,6 +692,75 @@ def build_architecture(cfg: dict) -> dict[str, int]:
             z_hvac = h + (min(0.18, h * 0.22) + 0.026 if roof_kind == "stepped" else 0.012)
             add_box_uv(bm_metal, (cx - sx * 0.14, cy + sy * 0.10, z_hvac + 0.026), (0.11, 0.09, 0.052), bevel_width=0.004)
             add_cylinder_uv(bm_metal, (cx + sx * 0.12, cy - sy * 0.08, z_hvac + 0.022), 0.036, 0.036, 0.044, segments=12)
+
+        # Elevated rooftop helipad deck (metal support pedestal + beveled circular deck strictly flush at z = h + 0.040)
+        if b.get("helipad") and roof_kind == "flat":
+            hp = b["helipad"]
+            rad = float(hp["diameter_m"]) * 0.5
+            z_deck = float(hp["deck_z_m"])
+            z_roof = h + 0.012
+            deck_thick = 0.014
+            z_deck_bot = z_deck - deck_thick
+            ped_h = max(0.004, z_deck_bot - z_roof)
+            # Sturdy brushed-metal octagonal support pedestal + cross-beams + outer collar
+            add_cylinder_uv(
+                bm_metal,
+                (cx, cy, z_roof + ped_h * 0.5),
+                rad * 0.86,
+                rad * 0.90,
+                ped_h,
+                segments=16,
+            )
+            for beam_yaw in (0.0, math.pi * 0.25, math.pi * 0.5, math.pi * 0.75):
+                add_box_uv(
+                    bm_metal,
+                    (cx, cy, z_roof + ped_h * 0.5),
+                    (rad * 1.92, 0.022, ped_h),
+                    yaw_rad=beam_yaw,
+                )
+            # Outer protective brushed-metal safety lip (strictly 1 mm below top landing deck so skids sit on deck)
+            add_cylinder_uv(
+                bm_metal,
+                (cx, cy, z_deck_bot + deck_thick * 0.45),
+                rad + 0.010,
+                rad + 0.006,
+                deck_thick * 0.90,
+                segments=48,
+            )
+            # Beveled circular concrete helipad landing slab with exact planar top UVs at z = z_deck (h + 0.040)
+            segs = 48
+            bevel_r = 0.004
+            bevel_z = 0.003
+            uv_layer_hp = bm_helipads.loops.layers.uv.verify()
+            v_bot = []
+            v_mid = []
+            v_top = []
+            for i in range(segs):
+                ang = 2.0 * math.pi * i / segs
+                ca, sa = math.cos(ang), math.sin(ang)
+                v_bot.append(bm_helipads.verts.new((cx + rad * ca, cy + rad * sa, z_deck_bot)))
+                v_mid.append(bm_helipads.verts.new((cx + rad * ca, cy + rad * sa, z_deck - bevel_z)))
+                v_top.append(bm_helipads.verts.new((cx + (rad - bevel_r) * ca, cy + (rad - bevel_r) * sa, z_deck)))
+            f_top = bm_helipads.faces.new(v_top)
+            for loop in f_top.loops:
+                co = loop.vert.co
+                u = 0.5 + ((co.x - cx) / max(rad, 1e-6)) * 0.49
+                v = 0.5 + ((co.y - cy) / max(rad, 1e-6)) * 0.49
+                loop[uv_layer_hp].uv = (u, v)
+            f_bot = bm_helipads.faces.new(list(reversed(v_bot)))
+            for loop in f_bot.loops:
+                loop[uv_layer_hp].uv = (0.04, 0.04)
+            for i in range(segs):
+                j = (i + 1) % segs
+                f_bev = bm_helipads.faces.new((v_mid[i], v_mid[j], v_top[j], v_top[i]))
+                for loop in f_bev.loops:
+                    co = loop.vert.co
+                    u = 0.5 + ((co.x - cx) / max(rad, 1e-6)) * 0.49
+                    v = 0.5 + ((co.y - cy) / max(rad, 1e-6)) * 0.49
+                    loop[uv_layer_hp].uv = (u, v)
+                f_side = bm_helipads.faces.new((v_bot[i], v_bot[j], v_mid[j], v_mid[i]))
+                for loop in f_side.loops:
+                    loop[uv_layer_hp].uv = (0.03, 0.03)
 
     # Central South Plaza Clock Tower Monument (sculpted dressed-limestone tower + 4 crisp clock dials + spire)
     mon = cfg["central_monument"]
@@ -992,6 +1062,7 @@ def build_architecture(cfg: dict) -> dict[str, int]:
     counts["city_lamp_globes.obj"] = export_bmesh(bm_globes, MESH_DIR / "city_lamp_globes.obj", smooth=True)
     counts["city_wood_bark.obj"] = export_bmesh(bm_wood, MESH_DIR / "city_wood_bark.obj")
     counts["city_foliage.obj"] = export_bmesh(bm_foliage, MESH_DIR / "city_foliage.obj", smooth=True)
+    counts["city_helipads.obj"] = export_bmesh(bm_helipads, MESH_DIR / "city_helipads.obj")
     return counts
 
 

@@ -25,6 +25,7 @@ from PIL import Image, ImageDraw
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
+from robots.kite1 import import_kite1  # noqa: E402
 from robots.lekiwi import import_lekiwi  # noqa: E402
 from scenes.city_sandbox.generate import CONFIG_PATH, TRAFFIC_LIGHT_PRESETS  # noqa: E402
 from scenes.city_sandbox.make_textures import TRIANGLE_CORNER_RADIUS_M  # noqa: E402
@@ -152,6 +153,7 @@ def check_no_hardcoded_user_paths() -> list[str]:
     scan_roots = [
         ROOT / "city-sandbox",
         ROOT / "robots" / "lekiwi",
+        ROOT / "robots" / "kite1",
         ROOT / "scenes" / "city_sandbox",
     ]
     explicit_files = [
@@ -159,6 +161,8 @@ def check_no_hardcoded_user_paths() -> list[str]:
         ROOT / "build" / "city-sandbox-lekiwi.json",
         ROOT / "build" / "city-sandbox-lekiwi-full.xml",
         ROOT / "build" / "city-sandbox-lekiwi-full.json",
+        ROOT / "build" / "city-sandbox-kite1.xml",
+        ROOT / "build" / "city-sandbox-kite1.json",
         ROOT / "tools" / "make_city_sandbox.py",
         ROOT / "tools" / "check_city_sandbox.py",
     ]
@@ -179,10 +183,12 @@ def check_no_hardcoded_user_paths() -> list[str]:
 def check_group_and_geom_discipline(model: mujoco.MjModel) -> dict:
     counts = {g: 0 for g in range(6)}
     robot_body_ids = set()
-    root_bid = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_BODY, "lekiwi_base")
-    if root_bid < 0:
-        root_bid = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_BODY, "lekiwi_full")
-    assert root_bid >= 0
+    root_bid = -1
+    for cand in ("lekiwi_base", "lekiwi_full", "kite1"):
+        root_bid = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_BODY, cand)
+        if root_bid >= 0:
+            break
+    assert root_bid >= 0, "Could not locate robot root body (lekiwi_base, lekiwi_full, or kite1)"
     for bid in range(model.nbody):
         cur = bid
         while cur > 0:
@@ -1166,6 +1172,156 @@ def render_gate_s1_images_and_benchmark(
     return lidar_report, sign_metrics, bench_report
 
 
+def check_helipads_and_kite1(model_kite1: mujoco.MjModel, cfg: dict, out_dir: Path) -> dict:
+    """Verify dual rooftop helipads H1/H2, tree-canopy clamp, Kite-1 settle, takeoff/hover ToF & Gate S1 renders."""
+    out_dir.mkdir(parents=True, exist_ok=True)
+    data = mujoco.MjData(model_kite1)
+    mujoco.mj_resetData(model_kite1, data)
+    mujoco.mj_forward(model_kite1, data)
+
+    # 1. Verify tree canopy group-4 colliders stay strictly z_bot >= 0.175 m (> LeKiwi lidar_z = 0.1571 m)
+    lidar_z = float(cfg["robot"]["spawn"]["lidar_height_m"])
+    min_canopy_z_bot = math.inf
+    for tree in cfg["trees"]:
+        cid = mujoco.mj_name2id(model_kite1, mujoco.mjtObj.mjOBJ_GEOM, f"col_{tree['id']}_canopy")
+        assert cid >= 0, f"Missing aerial canopy collider for {tree['id']}"
+        z_bot = float(model_kite1.geom_pos[cid, 2] - model_kite1.geom_size[cid, 0])
+        min_canopy_z_bot = min(min_canopy_z_bot, z_bot)
+        assert z_bot >= 0.1749 and z_bot > lidar_z + 0.015, (
+            f"Tree canopy {tree['id']} z_bot={z_bot:.4f} m encroaches on lidar_z={lidar_z:.4f} m"
+        )
+
+    # 2. Verify H1 & H2 rooftop helipad ray surface accuracy (both group-4 collider and group-0 visual mesh)
+    down = np.array([0.0, 0.0, -1.0], dtype=np.float64)
+    grp_col = np.array([0, 0, 0, 0, 1, 0], dtype=np.uint8)
+    grp_vis = np.array([1, 0, 0, 0, 0, 0], dtype=np.uint8)
+    helipad_checks = {}
+    for b in cfg["buildings"]:
+        hp = b.get("helipad")
+        if not hp:
+            continue
+        cx, cy = b["xy"]
+        h = float(b["height_m"])
+        expected_z = float(hp["deck_z_m"])
+        parapet_top_z = h + 0.034
+        z_start = expected_z + 0.50
+        col_zs = []
+        vis_zs = []
+        for ox, oy in ((0.0, 0.0), (0.12, 0.0), (-0.12, 0.0), (0.0, 0.12), (0.0, -0.12)):
+            p0 = np.array([cx + ox, cy + oy, z_start], dtype=np.float64)
+            gid_c = np.array([-1], dtype=np.int32)
+            dc = mujoco.mj_ray(model_kite1, data, p0, down, grp_col, 1, -1, gid_c)
+            assert int(gid_c[0]) >= 0, f"Helipad {hp['id']} collider ray missed"
+            col_zs.append(z_start - dc)
+            gid_v = np.array([-1], dtype=np.int32)
+            dv = mujoco.mj_ray(model_kite1, data, p0, down, grp_vis, 1, -1, gid_v)
+            assert int(gid_v[0]) >= 0, f"Helipad {hp['id']} visual ray missed"
+            vis_zs.append(z_start - dv)
+        assert all(abs(z - expected_z) < 0.0015 for z in col_zs), f"Helipad {hp['id']} collider z mismatch: {col_zs}"
+        assert all(abs(z - expected_z) < 0.0015 for z in vis_zs), f"Helipad {hp['id']} visual z mismatch: {vis_zs}"
+        clearance_above_parapet = expected_z - parapet_top_z
+        assert clearance_above_parapet >= 0.0055, (
+            f"Helipad {hp['id']} must stand >=6 mm above parapet ({clearance_above_parapet:.4f} m)"
+        )
+        helipad_checks[hp["id"]] = {
+            "building": b["id"],
+            "xy": [cx, cy],
+            "deck_z_col_m": round(float(np.mean(col_zs)), 5),
+            "deck_z_vis_m": round(float(np.mean(vis_zs)), 5),
+            "above_parapet_mm": round(clearance_above_parapet * 1000.0, 2),
+        }
+    assert set(helipad_checks.keys()) == {"H1", "H2"}, f"Expected H1 and H2 helipads, got {helipad_checks}"
+
+    # 3. Kite-1 rest settle on H1 for 0.5 s (|z - 0.960| < 0.005 m, 0 warnings)
+    vspec = cfg["robot"]["variants"]["kite1"]
+    spawn = vspec["spawn"]
+    set_robot_pose(model_kite1, data, spawn["pos"], float(spawn["yaw_rad"]))
+    for _ in range(round(0.5 / model_kite1.opt.timestep)):
+        mujoco.mj_step(model_kite1, data)
+    settle_warnings = sum(int(w.number) for w in data.warning)
+    settle_z = float(data.qpos[2])
+    assert settle_warnings == 0 and np.isfinite(data.qpos).all(), f"Kite-1 settle unstable (warnings={settle_warnings})"
+    assert abs(settle_z - 0.960) < 0.005, f"Kite-1 settle z={settle_z:.5f} m drifted from H1 0.960 m"
+
+    # Capture 4:3 (1280x960) Gate S1 Helipad Closeup with Kite-1 resting cleanly on H1
+    with mujoco.Renderer(model_kite1, height=960, width=1280) as r_hi:
+        r_hi.update_scene(data, camera="helipad_closeup")
+        Image.fromarray(r_hi.render()).save(out_dir / "gate_s1_helipad_closeup.png")
+
+    # 4. Closed-loop vertical takeoff & hover above H1 (+0.50 m AGL -> z = 1.46 m), verify ToF & FPV
+    drone_bid = mujoco.mj_name2id(model_kite1, mujoco.mjtObj.mjOBJ_BODY, "kite1")
+    mass_kg = float(model_kite1.body_subtreemass[drone_bid])
+    thrust_ids = [mujoco.mj_name2id(model_kite1, mujoco.mjtObj.mjOBJ_ACTUATOR, f"rotor_{i}_thrust") for i in range(4)]
+    spin_ids = [mujoco.mj_name2id(model_kite1, mujoco.mjtObj.mjOBJ_ACTUATOR, f"rotor_{i}_spin") for i in range(4)]
+    tof_sid = mujoco.mj_name2id(model_kite1, mujoco.mjtObj.mjOBJ_SENSOR, "tof_down_range")
+    assert all(a >= 0 for a in thrust_ids) and tof_sid >= 0
+    tof_adr = int(model_kite1.sensor_adr[tof_sid])
+
+    z_target = 1.460
+    hover_f_total = mass_kg * 9.81
+    for _ in range(round(2.5 / model_kite1.opt.timestep)):
+        z_cur = float(data.qpos[2])
+        vz_cur = float(data.qvel[2])
+        # Simple vertical PD + attitude damping keeping drone level during climb/hover
+        w, qx, qy, qz = [float(v) for v in data.qpos[3:7]]
+        roll = math.atan2(2.0 * (w * qx + qy * qz), 1.0 - 2.0 * (qx * qx + qy * qy))
+        pitch = math.asin(max(-1.0, min(1.0, 2.0 * (w * qy - qz * qx))))
+        wx, wy, wz = [float(v) for v in data.qvel[3:6]]
+        fz = max(0.0, min(8.2, hover_f_total + 4.0 * (z_target - z_cur) - 2.4 * vz_cur))
+        mx = -0.08 * roll - 0.015 * wx
+        my = -0.08 * pitch - 0.015 * wy
+        mz = -0.01 * wz
+        L = 0.055
+        k_tau = 0.016
+        f0 = 0.25 * (fz - mx / L - my / L - mz / k_tau)
+        f1 = 0.25 * (fz + mx / L + my / L - mz / k_tau)
+        f2 = 0.25 * (fz + mx / L - my / L + mz / k_tau)
+        f3 = 0.25 * (fz - mx / L + my / L + mz / k_tau)
+        for idx, fi in enumerate((f0, f1, f2, f3)):
+            fi_c = max(0.0, min(2.2, fi))
+            data.ctrl[thrust_ids[idx]] = fi_c
+            if spin_ids[idx] >= 0:
+                sign = 1.0 if idx in (0, 1) else -1.0
+                data.ctrl[spin_ids[idx]] = sign * 260.0 * math.sqrt(max(fi_c, 0.0) / 0.65)
+        mujoco.mj_step(model_kite1, data)
+
+    hover_z = float(data.qpos[2])
+    tof_hover = float(data.sensordata[tof_adr])
+    expected_tof = (hover_z - 0.960) + 0.0065
+    assert abs(hover_z - z_target) < 0.04, f"Kite-1 failed to hold z={z_target} m (got {hover_z:.4f} m)"
+    assert abs(tof_hover - expected_tof) < 0.025, (
+        f"Kite-1 hover ToF mismatch: got {tof_hover:.4f} m, expected {expected_tof:.4f} m"
+    )
+
+    # Render unobstructed 640x480 onboard front_camera FPV overlooking the city from H1 hover
+    with mujoco.Renderer(model_kite1, height=480, width=640) as r_fpv:
+        r_fpv.update_scene(data, camera="front_camera")
+        fpv_rgb = r_fpv.render().copy()
+        Image.fromarray(fpv_rgb).save(out_dir / "gate_s1_kite1_fpv.png")
+        r_fpv.enable_segmentation_rendering()
+        r_fpv.update_scene(data, camera="front_camera")
+        seg = r_fpv.render()
+        r_fpv.disable_segmentation_rendering()
+
+    drone_gids = {
+        gid for gid in range(model_kite1.ngeom)
+        if (mujoco.mj_id2name(model_kite1, mujoco.mjtObj.mjOBJ_BODY, int(model_kite1.geom_bodyid[gid])) or "").startswith(("kite1", "rotor_"))
+    }
+    self_px = int(np.sum((seg[:, :, 1] == int(mujoco.mjtObj.mjOBJ_GEOM)) & np.isin(seg[:, :, 0], list(drone_gids))))
+    self_occ_pct = 100.0 * self_px / (640.0 * 480.0)
+    assert self_occ_pct < 0.5, f"Kite-1 front_camera self-occluded in city-sandbox: {self_occ_pct:.2f}%"
+
+    return {
+        "min_tree_canopy_z_bot_m": round(min_canopy_z_bot, 4),
+        "helipads": helipad_checks,
+        "kite1_settle_z_m": round(settle_z, 5),
+        "kite1_settle_warnings": settle_warnings,
+        "kite1_hover_z_m": round(hover_z, 4),
+        "kite1_hover_tof_m": round(tof_hover, 4),
+        "kite1_fpv_self_occlusion_pct": round(self_occ_pct, 4),
+    }
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out-dir", type=Path, default=DEFAULT_OUT_DIR)
@@ -1174,33 +1330,47 @@ def main(argv: list[str] | None = None) -> int:
     egl_dev = configure_software_egl()
     cfg = json.loads(CONFIG_PATH.read_text(encoding="utf-8"))
 
-    # 1. Verify imported LeKiwi robot assets & zero hardcoded user paths
+    # 1. Verify imported LeKiwi & Kite-1 robot assets & zero hardcoded user paths
     robot_verify = import_lekiwi.verify_assets()
+    kite1_verify = import_kite1.verify_assets()
     bad_paths = check_no_hardcoded_user_paths()
     assert not bad_paths, f"Found hardcoded user home paths in: {bad_paths}"
 
-    # 2. Verify world.yaml & config hash freshness + road_signs schema on BOTH variants
+    # 2. Verify world.yaml & config hash freshness + road_signs schema on ALL THREE variants
     world_yaml = ROOT / "city-sandbox" / "world.yaml"
     world_doc = json.loads(world_yaml.read_text(encoding="utf-8"))
     assert world_doc["name"] == "city-sandbox"
-    assert "mobile-lekiwi" in world_doc["supports"] and "mobile-manipulator-lekiwi" in world_doc["supports"]
+    for cat_key in ("label_zh", "max_robots", "cover", "description", "description_zh", "highlights", "highlights_zh"):
+        assert cat_key in world_doc, f"city-sandbox/world.yaml missing catalog key {cat_key!r}"
+    assert "mobile-lekiwi" in world_doc["supports"]
+    assert "mobile-manipulator-lekiwi" in world_doc["supports"]
+    assert "drone-kite1" in world_doc["supports"]
+    assert "drone-kite1" in world_doc["spawn"].get("by_body", {})
 
     cfg_sha = hashlib.sha256(CONFIG_PATH.read_bytes()).hexdigest()
     robot_sha = hashlib.sha256((ROOT / "robots/lekiwi/UPSTREAM.json").read_bytes()).hexdigest()
+    kite1_sha = hashlib.sha256((ROOT / "robots/kite1/UPSTREAM.json").read_bytes()).hexdigest()
     arena_base = ROOT / "build" / "city-sandbox-lekiwi.xml"
     arena_full = ROOT / "build" / "city-sandbox-lekiwi-full.xml"
-    for label, arena in (("lekiwi_base", arena_base), ("lekiwi_full", arena_full)):
+    arena_kite1 = ROOT / "build" / "city-sandbox-kite1.xml"
+    for label, arena, expected_rsha in (
+        ("lekiwi_base", arena_base, robot_sha),
+        ("lekiwi_full", arena_full, robot_sha),
+        ("kite1", arena_kite1, kite1_sha),
+    ):
         meta = json.loads(arena.with_suffix(".json").read_text(encoding="utf-8"))
         assert meta["source_config_sha256"] == cfg_sha, f"{label} metadata config hash stale"
-        assert meta["robot_upstream_sha256"] == robot_sha, f"{label} metadata robot hash stale"
+        assert meta["robot_upstream_sha256"] == expected_rsha, f"{label} metadata robot hash stale"
         assert "apriltag_signs" not in meta, f"{label} metadata still contains stale apriltag_signs key"
         assert meta.get("road_signs") == cfg["road_signs"], f"{label} metadata road_signs disagrees with config.json"
 
-    # 3. Compile both variants cleanly and verify zero AprilTag symbols, geom discipline, clearances & signs on BOTH!
+    # 3. Compile all three variants cleanly and verify zero AprilTag symbols, geom discipline, clearances & signs!
     model_base = mujoco.MjModel.from_xml_path(str(arena_base))
     model_full = mujoco.MjModel.from_xml_path(str(arena_full))
+    model_kite1 = mujoco.MjModel.from_xml_path(str(arena_kite1))
     check_no_residual_apriltag_symbols(model_base, "lekiwi_base")
     check_no_residual_apriltag_symbols(model_full, "lekiwi_full")
+    check_no_residual_apriltag_symbols(model_kite1, "kite1")
     data_full = mujoco.MjData(model_full)
     set_robot_pose(model_full, data_full, cfg["robot"]["spawn"]["pos"], float(cfg["robot"]["spawn"]["yaw_rad"]))
     for _ in range(round(0.3 / model_full.opt.timestep)):
@@ -1208,11 +1378,13 @@ def main(argv: list[str] | None = None) -> int:
     full_warnings = sum(int(w.number) for w in data_full.warning)
     assert full_warnings == 0 and np.isfinite(data_full.qpos).all(), "lekiwi_full settle unstable"
 
-    # 4. Run full discipline, clearance, physics, gantry traversal, LiDAR, road signs, FPS & Gate S1 renders
+    # 4. Run full discipline, clearance, physics, gantry traversal, LiDAR, road signs, FPS, Kite-1 & Gate S1 renders
     group_report = check_group_and_geom_discipline(model_base)
     group_report_full = check_group_and_geom_discipline(model_full)
+    group_report_kite1 = check_group_and_geom_discipline(model_kite1)
     assert 150 <= group_report["total_geoms"] <= 400, f"base geom count outside 150-400 budget: {group_report}"
     assert 150 <= group_report_full["total_geoms"] <= 400, f"full geom count outside 150-400 budget: {group_report_full}"
+    assert 150 <= group_report_kite1["total_geoms"] <= 400, f"kite1 geom count outside 150-400 budget: {group_report_kite1}"
 
     data_base = mujoco.MjData(model_base)
     clearance_report = check_clearances(model_base, data_base, cfg)
@@ -1222,17 +1394,24 @@ def main(argv: list[str] | None = None) -> int:
     gantry_full = check_gantry_traversal(model_full, "lekiwi_full")
     lidar_report, sign_report, bench_report = render_gate_s1_images_and_benchmark(model_base, cfg, args.out_dir)
     sign_report_full = verify_variant_road_signs_front_camera(model_full, cfg)
+    helipad_kite1_report = check_helipads_and_kite1(model_kite1, cfg, args.out_dir)
 
     report = {
         "status": "PASS",
         "mujoco_version": mujoco.__version__,
         "software_egl_device_id": egl_dev,
         "robot_import": robot_verify,
+        "kite1_import": kite1_verify,
         "lekiwi_full_compile_and_settle": {
             "geoms": int(model_full.ngeom),
             "warnings": full_warnings,
             "geom_discipline": group_report_full,
             "road_signs_front_camera_verified": sorted(sign_report_full.keys()),
+        },
+        "kite1_helipads_and_flight": {
+            "geoms": int(model_kite1.ngeom),
+            "geom_discipline": group_report_kite1,
+            **helipad_kite1_report,
         },
         "geom_discipline": group_report,
         "clearances": clearance_report,
@@ -1246,6 +1425,8 @@ def main(argv: list[str] | None = None) -> int:
             "gate_s1_street_chase.png",
             "gate_s1_front_cam_grid.png",
             "gate_s1_lidar_clearance.png",
+            "gate_s1_helipad_closeup.png",
+            "gate_s1_kite1_fpv.png",
         ],
     }
     (args.out_dir / "verification_report.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")

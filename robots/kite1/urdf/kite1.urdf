@@ -1,0 +1,135 @@
+<?xml version="1.0" encoding="utf-8"?>
+<robot name="kite1">
+  <material name="carbon"><color rgba="0.11 0.12 0.135 1.0"/></material>
+  <material name="graphite"><color rgba="0.22 0.24 0.27 1.0"/></material>
+  <material name="copper"><color rgba="0.86 0.38 0.12 1.0"/></material>
+  <material name="pcb_black"><color rgba="0.07 0.08 0.095 1.0"/></material>
+  <material name="pcb_emerald"><color rgba="0.08 0.30 0.18 1.0"/></material>
+  <material name="aluminum"><color rgba="0.76 0.78 0.82 1.0"/></material>
+  <material name="charcoal"><color rgba="0.15 0.16 0.19 1.0"/></material>
+
+  <link name="base_footprint"/>
+  <joint name="base_footprint_to_base_link" type="fixed">
+    <parent link="base_footprint"/>
+    <child link="base_link"/>
+    <origin xyz="0 0 0" rpy="0 0 0"/>
+  </joint>
+
+  <link name="base_link">
+    <inertial>
+      <origin xyz="0.00013 -0.00024 0.0352" rpy="0 0 0"/>
+      <mass value="0.279200"/>
+      <inertia ixx="0.00084" ixy="0" ixz="0" iyy="0.00086" iyz="0" izz="0.00148"/>
+    </inertial>
+    <visual name="top_plate"><geometry><mesh filename="meshes/kite1_top_plate.stl"/></geometry><material name="carbon"/></visual>
+    <visual name="duct_quad"><geometry><mesh filename="meshes/kite1_duct_quad.stl"/></geometry><material name="graphite"/></visual>
+    <visual name="landing_pads"><geometry><mesh filename="meshes/kite1_landing_pads.stl"/></geometry><material name="charcoal"/></visual>
+    <visual name="canopy"><geometry><mesh filename="meshes/kite1_canopy.stl"/></geometry><material name="copper"/></visual>
+    <visual name="battery_bridge"><geometry><mesh filename="meshes/kite1_battery_bridge.stl"/></geometry><material name="graphite"/></visual>
+    <visual name="motors"><geometry><mesh filename="meshes/kite1_motors.stl"/></geometry><material name="aluminum"/></visual>
+    <visual name="carrier_pcb"><geometry><mesh filename="meshes/kite1_carrier_pcb.stl"/></geometry><material name="pcb_black"/></visual>
+    <visual name="radxa_pcb"><geometry><mesh filename="meshes/kite1_radxa_pcb.stl"/></geometry><material name="pcb_emerald"/></visual>
+    <visual name="heatsink"><geometry><mesh filename="meshes/kite1_heatsink.stl"/></geometry><material name="aluminum"/></visual>
+    <visual name="avionics_dark"><geometry><mesh filename="meshes/kite1_avionics_dark.stl"/></geometry><material name="charcoal"/></visual>
+    <collision name="core_col">
+      <origin xyz="0.004 0 0.048" rpy="0 0 0"/>
+      <geometry><box size="0.092 0.050 0.044"/></geometry>
+    </collision>
+  </link>
+
+  <link name="imu_link"/>
+  <joint name="base_to_imu" type="fixed">
+    <parent link="base_link"/>
+    <child link="imu_link"/>
+    <origin xyz="0 0 0.021" rpy="0 0 0"/>
+  </joint>
+
+  <!-- REP-117 Range sensor: +X points straight down (-Z in base_link) via pitch +pi/2 -->
+  <link name="tof_down_link"/>
+  <joint name="base_to_tof_down" type="fixed">
+    <parent link="base_link"/>
+    <child link="tof_down_link"/>
+    <origin xyz="0 0 0.0065" rpy="0 1.57079633 0"/>
+  </joint>
+
+  <link name="optical_flow_link"/>
+  <joint name="base_to_optical_flow" type="fixed">
+    <parent link="base_link"/>
+    <child link="optical_flow_link"/>
+    <origin xyz="0 0 0.0065" rpy="0 1.57079633 0"/>
+  </joint>
+
+  <link name="front_camera_link"/>
+  <joint name="base_to_front_camera" type="fixed">
+    <parent link="base_link"/>
+    <child link="front_camera_link"/>
+    <origin xyz="0.08194 0.0 0.04731" rpy="0 0.174533 0"/>
+  </joint>
+
+  <link name="front_camera_optical_frame"/>
+  <joint name="front_camera_to_optical" type="fixed">
+    <parent link="front_camera_link"/>
+    <child link="front_camera_optical_frame"/>
+    <origin xyz="0 0 0" rpy="-1.57079633 0 -1.57079633"/>
+  </joint>
+
+  <link name="rotor_0_link">
+    <inertial>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <mass value="0.001800"/>
+      <inertia ixx="1.5e-07" ixy="0" ixz="0" iyy="1.5e-07" iyz="0" izz="3.0e-07"/>
+    </inertial>
+    <visual><geometry><mesh filename="meshes/kite1_prop_ccw.stl"/></geometry><material name="charcoal"/></visual>
+  </link>
+  <joint name="rotor_0_joint" type="continuous">
+    <parent link="base_link"/>
+    <child link="rotor_0_link"/>
+    <origin xyz="0.0550 -0.0550 0.0122" rpy="0 0 0"/>
+    <axis xyz="0 0 1"/>
+  </joint>
+
+  <link name="rotor_1_link">
+    <inertial>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <mass value="0.001800"/>
+      <inertia ixx="1.5e-07" ixy="0" ixz="0" iyy="1.5e-07" iyz="0" izz="3.0e-07"/>
+    </inertial>
+    <visual><geometry><mesh filename="meshes/kite1_prop_ccw.stl"/></geometry><material name="charcoal"/></visual>
+  </link>
+  <joint name="rotor_1_joint" type="continuous">
+    <parent link="base_link"/>
+    <child link="rotor_1_link"/>
+    <origin xyz="-0.0550 0.0550 0.0122" rpy="0 0 0"/>
+    <axis xyz="0 0 1"/>
+  </joint>
+
+  <link name="rotor_2_link">
+    <inertial>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <mass value="0.001800"/>
+      <inertia ixx="1.5e-07" ixy="0" ixz="0" iyy="1.5e-07" iyz="0" izz="3.0e-07"/>
+    </inertial>
+    <visual><geometry><mesh filename="meshes/kite1_prop_cw.stl"/></geometry><material name="charcoal"/></visual>
+  </link>
+  <joint name="rotor_2_joint" type="continuous">
+    <parent link="base_link"/>
+    <child link="rotor_2_link"/>
+    <origin xyz="0.0550 0.0550 0.0122" rpy="0 0 0"/>
+    <axis xyz="0 0 1"/>
+  </joint>
+
+  <link name="rotor_3_link">
+    <inertial>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <mass value="0.001800"/>
+      <inertia ixx="1.5e-07" ixy="0" ixz="0" iyy="1.5e-07" iyz="0" izz="3.0e-07"/>
+    </inertial>
+    <visual><geometry><mesh filename="meshes/kite1_prop_cw.stl"/></geometry><material name="charcoal"/></visual>
+  </link>
+  <joint name="rotor_3_joint" type="continuous">
+    <parent link="base_link"/>
+    <child link="rotor_3_link"/>
+    <origin xyz="-0.0550 -0.0550 0.0122" rpy="0 0 0"/>
+    <axis xyz="0 0 1"/>
+  </joint>
+</robot>

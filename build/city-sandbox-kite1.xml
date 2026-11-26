@@ -1,0 +1,369 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mujoco model="city-sandbox-kite1">
+  <compiler angle="radian" meshdir="." texturedir="." autolimits="true" />
+  <option timestep="0.002" gravity="0 0 -9.81" integrator="implicitfast" iterations="50" cone="elliptic" />
+  <statistic extent="4.0" center="0 0 0.2" />
+  <visual>
+    <headlight ambient="0.35 0.36 0.38" diffuse="0.22 0.22 0.22" specular="0.05 0.05 0.05" />
+    <quality shadowsize="2048" />
+    <map fogstart="4.8" fogend="13.5" znear="0.004" zfar="38.0" />
+    <rgba fog="0.74 0.83 0.91 1" />
+    <global offwidth="1920" offheight="1080" />
+  </visual>
+  <default>
+    <default class="kite1">
+      <default class="kite1_visual">
+        <geom group="2" type="mesh" contype="0" conaffinity="0" density="0" mass="0" />
+      </default>
+      <default class="kite1_collision">
+        <geom group="3" contype="1" conaffinity="1" condim="3" density="0" mass="0" friction="0.85 0.01 0.001" solref="0.005 1" solimp="0.95 0.99 0.001" rgba="0.22 0.72 0.42 1.0" />
+      </default>
+      <default class="kite1_rotor">
+        <joint type="hinge" axis="0 0 1" damping="0.0005" armature="0.00001" />
+      </default>
+    </default>
+    <default class="city_visual">
+      <geom group="0" type="mesh" contype="0" conaffinity="0" density="0" mass="0" />
+    </default>
+    <default class="city_collision">
+      <geom group="4" contype="1" conaffinity="1" condim="3" friction="0.9 0.01 0.001" solref="0.005 1" solimp="0.95 0.99 0.001" rgba="0.2 0.55 0.85 1" />
+    </default>
+  </default>
+  <asset>
+    <material name="kite1_carbon" rgba="0.11 0.12 0.135 1" roughness="0.34" metallic="0.18" />
+    <material name="kite1_graphite_pa12" rgba="0.22 0.24 0.27 1" roughness="0.58" metallic="0.02" />
+    <material name="kite1_tpu_dark" rgba="0.13 0.14 0.16 1" roughness="0.72" metallic="0.0" />
+    <material name="kite1_copper_accent" rgba="0.86 0.38 0.12 1" roughness="0.40" metallic="0.12" />
+    <material name="kite1_nylon" rgba="0.86 0.85 0.82 1" roughness="0.50" metallic="0.0" />
+    <material name="kite1_motor_gunmetal" rgba="0.42 0.45 0.50 1" roughness="0.30" metallic="0.72" />
+    <material name="kite1_carrier_black" rgba="0.07 0.08 0.095 1" roughness="0.32" metallic="0.22" />
+    <material name="kite1_pcb_emerald" rgba="0.08 0.30 0.18 1" roughness="0.36" metallic="0.10" />
+    <material name="kite1_aluminum" rgba="0.76 0.78 0.82 1" roughness="0.24" metallic="0.86" />
+    <material name="kite1_charcoal" rgba="0.15 0.16 0.19 1" roughness="0.44" metallic="0.10" />
+    <mesh name="kite1_top_plate" file="../robots/kite1/mujoco/kite1/meshes/kite1_top_plate.stl" inertia="shell" />
+    <mesh name="kite1_duct_quad" file="../robots/kite1/mujoco/kite1/meshes/kite1_duct_quad.stl" inertia="shell" />
+    <mesh name="kite1_landing_pads" file="../robots/kite1/mujoco/kite1/meshes/kite1_landing_pads.stl" inertia="shell" />
+    <mesh name="kite1_canopy" file="../robots/kite1/mujoco/kite1/meshes/kite1_canopy.stl" inertia="shell" />
+    <mesh name="kite1_battery_bridge" file="../robots/kite1/mujoco/kite1/meshes/kite1_battery_bridge.stl" inertia="shell" />
+    <mesh name="kite1_nylon_standoffs" file="../robots/kite1/mujoco/kite1/meshes/kite1_nylon_standoffs.stl" inertia="shell" />
+    <mesh name="kite1_motors" file="../robots/kite1/mujoco/kite1/meshes/kite1_motors.stl" inertia="shell" />
+    <mesh name="kite1_carrier_pcb" file="../robots/kite1/mujoco/kite1/meshes/kite1_carrier_pcb.stl" inertia="shell" />
+    <mesh name="kite1_radxa_pcb" file="../robots/kite1/mujoco/kite1/meshes/kite1_radxa_pcb.stl" inertia="shell" />
+    <mesh name="kite1_heatsink" file="../robots/kite1/mujoco/kite1/meshes/kite1_heatsink.stl" inertia="shell" />
+    <mesh name="kite1_avionics_dark" file="../robots/kite1/mujoco/kite1/meshes/kite1_avionics_dark.stl" inertia="shell" />
+    <mesh name="kite1_prop_ccw" file="../robots/kite1/mujoco/kite1/meshes/kite1_prop_ccw.stl" inertia="shell" />
+    <mesh name="kite1_prop_cw" file="../robots/kite1/mujoco/kite1/meshes/kite1_prop_cw.stl" inertia="shell" />
+    <texture name="city_skybox" type="skybox" fileright="../textures/house3/sky_fileright.png" fileleft="../textures/house3/sky_fileleft.png" fileup="../textures/house3/sky_fileup.png" filedown="../textures/house3/sky_filedown.png" filefront="../textures/house3/sky_filefront.png" fileback="../textures/house3/sky_fileback.png" />
+    <texture name="tex_city_ground" type="2d" file="../scenes/city_sandbox/textures/city_ground_albedo.png" colorspace="sRGB" />
+    <texture name="tex_facade_brick" type="2d" file="../scenes/city_sandbox/textures/facade_brick_warm.png" colorspace="sRGB" />
+    <texture name="tex_facade_stucco" type="2d" file="../scenes/city_sandbox/textures/facade_stucco_cream.png" colorspace="sRGB" />
+    <texture name="tex_facade_modern" type="2d" file="../scenes/city_sandbox/textures/facade_modern_teal.png" colorspace="sRGB" />
+    <texture name="tex_facade_sage" type="2d" file="../scenes/city_sandbox/textures/facade_bakery_sage.png" colorspace="sRGB" />
+    <texture name="tex_awning_stripes" type="2d" file="../scenes/city_sandbox/textures/awning_stripes.png" colorspace="sRGB" />
+    <texture name="tex_roof_slate" type="2d" file="../scenes/city_sandbox/textures/roof_slate_gravel.png" colorspace="sRGB" />
+    <texture name="tex_sidewalk_curb" type="2d" file="../scenes/city_sandbox/textures/sidewalk_curb_stone.png" colorspace="sRGB" />
+    <texture name="tex_arch_trim" type="2d" file="../scenes/city_sandbox/textures/arch_trim_limestone.png" colorspace="sRGB" />
+    <texture name="tex_clock_face" type="2d" file="../scenes/city_sandbox/textures/clock_face.png" colorspace="sRGB" />
+    <texture name="tex_foliage_canopy" type="2d" file="../scenes/city_sandbox/textures/foliage_canopy.png" colorspace="sRGB" />
+    <texture name="tex_bark_wood" type="2d" file="../scenes/city_sandbox/textures/bark_wood.png" colorspace="sRGB" />
+    <texture name="tex_metal_urban" type="2d" file="../scenes/city_sandbox/textures/metal_urban_dark.png" colorspace="sRGB" />
+    <texture name="tex_cone_stripe" type="2d" file="../scenes/city_sandbox/textures/construction_cone_stripe.png" colorspace="sRGB" />
+    <texture name="tex_barricade_hazard" type="2d" file="../scenes/city_sandbox/textures/barricade_hazard.png" colorspace="sRGB" />
+    <texture name="tex_parked_cars" type="2d" file="../scenes/city_sandbox/textures/parked_car_atlas.png" colorspace="sRGB" />
+    <texture name="tex_sign_straight" type="2d" file="../scenes/city_sandbox/textures/sign_straight.png" colorspace="sRGB" />
+    <texture name="tex_sign_right_turn" type="2d" file="../scenes/city_sandbox/textures/sign_right_turn.png" colorspace="sRGB" />
+    <texture name="tex_sign_parking" type="2d" file="../scenes/city_sandbox/textures/sign_parking.png" colorspace="sRGB" />
+    <texture name="tex_sign_construction" type="2d" file="../scenes/city_sandbox/textures/sign_construction.png" colorspace="sRGB" />
+    <texture name="tex_skyline_glass" type="2d" file="../textures/residences/city/glass.png" colorspace="sRGB" />
+    <texture name="tex_skyline_stone" type="2d" file="../textures/residences/city/stone.png" colorspace="sRGB" />
+    <texture name="tex_outer_surround" type="2d" file="../scenes/city_sandbox/textures/outer_surround.png" colorspace="sRGB" />
+    <texture name="tex_helipad_deck" type="2d" file="../scenes/city_sandbox/textures/helipad_deck.png" colorspace="sRGB" />
+    <material name="mat_city_ground" texture="tex_city_ground" rgba="1 1 1 1" specular="0.05" shininess="0.15" reflectance="0.0" emission="0.0" />
+    <material name="mat_facade_brick" texture="tex_facade_brick" rgba="1 1 1 1" specular="0.12" shininess="0.25" reflectance="0.0" emission="0.0" />
+    <material name="mat_facade_stucco" texture="tex_facade_stucco" rgba="1 1 1 1" specular="0.1" shininess="0.2" reflectance="0.0" emission="0.0" />
+    <material name="mat_facade_modern" texture="tex_facade_modern" rgba="1 1 1 1" specular="0.42" shininess="0.65" reflectance="0.06" emission="0.0" />
+    <material name="mat_facade_sage" texture="tex_facade_sage" rgba="1 1 1 1" specular="0.12" shininess="0.22" reflectance="0.0" emission="0.0" />
+    <material name="mat_awning_stripes" texture="tex_awning_stripes" rgba="1 1 1 1" specular="0.06" shininess="0.12" reflectance="0.0" emission="0.0" />
+    <material name="mat_roof_slate" texture="tex_roof_slate" rgba="1 1 1 1" specular="0.1" shininess="0.2" reflectance="0.0" emission="0.0" />
+    <material name="mat_sidewalk_curb" texture="tex_sidewalk_curb" rgba="1 1 1 1" specular="0.08" shininess="0.18" reflectance="0.0" emission="0.0" />
+    <material name="mat_arch_trim" texture="tex_arch_trim" rgba="1 1 1 1" specular="0.1" shininess="0.22" reflectance="0.0" emission="0.0" />
+    <material name="mat_clock_face" texture="tex_clock_face" rgba="1 1 1 1" specular="0.15" shininess="0.3" reflectance="0.0" emission="0.12" />
+    <material name="mat_foliage_canopy" texture="tex_foliage_canopy" rgba="1 1 1 1" specular="0.06" shininess="0.15" reflectance="0.0" emission="0.0" />
+    <material name="mat_bark_wood" texture="tex_bark_wood" rgba="1 1 1 1" specular="0.08" shininess="0.18" reflectance="0.0" emission="0.0" />
+    <material name="mat_metal_urban" texture="tex_metal_urban" rgba="1 1 1 1" specular="0.35" shininess="0.55" reflectance="0.0" emission="0.0" />
+    <material name="mat_cone_stripe" texture="tex_cone_stripe" rgba="1 1 1 1" specular="0.22" shininess="0.45" reflectance="0.06" emission="0.0" />
+    <material name="mat_barricade_hazard" texture="tex_barricade_hazard" rgba="1 1 1 1" specular="0.2" shininess="0.4" reflectance="0.06" emission="0.0" />
+    <material name="mat_parked_cars" texture="tex_parked_cars" rgba="1 1 1 1" specular="0.5" shininess="0.72" reflectance="0.04" emission="0.0" />
+    <material name="mat_skyline_glass" texture="tex_skyline_glass" rgba="1 1 1 1" specular="0.25" shininess="0.4" reflectance="0.0" emission="0.0" />
+    <material name="mat_skyline_stone" texture="tex_skyline_stone" rgba="1 1 1 1" specular="0.08" shininess="0.18" reflectance="0.0" emission="0.0" />
+    <material name="mat_sign_straight" texture="tex_sign_straight" rgba="1 1 1 1" specular="0.1" shininess="0.25" reflectance="0.0" emission="0.28" />
+    <material name="mat_sign_right_turn" texture="tex_sign_right_turn" rgba="1 1 1 1" specular="0.1" shininess="0.25" reflectance="0.0" emission="0.28" />
+    <material name="mat_sign_parking" texture="tex_sign_parking" rgba="1 1 1 1" specular="0.1" shininess="0.25" reflectance="0.0" emission="0.28" />
+    <material name="mat_sign_construction" texture="tex_sign_construction" rgba="1 1 1 1" specular="0.1" shininess="0.25" reflectance="0.0" emission="0.28" />
+    <material name="mat_helipad_deck" texture="tex_helipad_deck" rgba="1 1 1 1" specular="0.12" shininess="0.22" reflectance="0.0" emission="0.04" />
+    <material name="mat_outer_surround" texture="tex_outer_surround" texrepeat="8 8" rgba="1 1 1 1" specular="0.02" shininess="0.1" />
+    <material name="mat_lamp_globe" rgba="1 0.94 0.78 1" specular="0.35" shininess="0.6" emission="0.65" />
+    <material name="mat_tl_red" rgba="1 0.1 0.08 1" specular="0.25" shininess="0.5" emission="0.95" />
+    <material name="mat_tl_yellow" rgba="0.16 0.13 0.04 1" specular="0.25" shininess="0.5" emission="0.04" />
+    <material name="mat_tl_green" rgba="0.04 0.14 0.07 1" specular="0.25" shininess="0.5" emission="0.04" />
+    <mesh name="mesh_city_ground_deck" file="../scenes/city_sandbox/meshes/city_ground_deck.obj" inertia="shell" />
+    <mesh name="mesh_city_buildings_brick" file="../scenes/city_sandbox/meshes/city_buildings_brick.obj" inertia="shell" />
+    <mesh name="mesh_city_buildings_stucco" file="../scenes/city_sandbox/meshes/city_buildings_stucco.obj" inertia="shell" />
+    <mesh name="mesh_city_buildings_modern" file="../scenes/city_sandbox/meshes/city_buildings_modern.obj" inertia="shell" />
+    <mesh name="mesh_city_buildings_sage" file="../scenes/city_sandbox/meshes/city_buildings_sage.obj" inertia="shell" />
+    <mesh name="mesh_city_arch_trim" file="../scenes/city_sandbox/meshes/city_arch_trim.obj" inertia="shell" />
+    <mesh name="mesh_city_clock_faces" file="../scenes/city_sandbox/meshes/city_clock_faces.obj" inertia="shell" />
+    <mesh name="mesh_city_roofs" file="../scenes/city_sandbox/meshes/city_roofs.obj" inertia="shell" />
+    <mesh name="mesh_city_awnings" file="../scenes/city_sandbox/meshes/city_awnings.obj" inertia="shell" />
+    <mesh name="mesh_city_curbs_sidewalks" file="../scenes/city_sandbox/meshes/city_curbs_sidewalks.obj" inertia="shell" />
+    <mesh name="mesh_city_metal_furniture" file="../scenes/city_sandbox/meshes/city_metal_furniture.obj" inertia="shell" />
+    <mesh name="mesh_city_lamp_globes" file="../scenes/city_sandbox/meshes/city_lamp_globes.obj" inertia="shell" />
+    <mesh name="mesh_city_wood_bark" file="../scenes/city_sandbox/meshes/city_wood_bark.obj" inertia="shell" />
+    <mesh name="mesh_city_foliage" file="../scenes/city_sandbox/meshes/city_foliage.obj" inertia="shell" />
+    <mesh name="mesh_city_parked_cars" file="../scenes/city_sandbox/meshes/city_parked_cars.obj" inertia="shell" />
+    <mesh name="mesh_city_construction_cones" file="../scenes/city_sandbox/meshes/city_construction_cones.obj" inertia="shell" />
+    <mesh name="mesh_city_construction_barricade" file="../scenes/city_sandbox/meshes/city_construction_barricade.obj" inertia="shell" />
+    <mesh name="mesh_city_skyline_glass" file="../scenes/city_sandbox/meshes/city_skyline_glass.obj" inertia="shell" />
+    <mesh name="mesh_city_skyline_stone" file="../scenes/city_sandbox/meshes/city_skyline_stone.obj" inertia="shell" />
+    <mesh name="mesh_city_helipads" file="../scenes/city_sandbox/meshes/city_helipads.obj" inertia="shell" />
+    <mesh name="mesh_sign_west_junction_sign" file="../scenes/city_sandbox/meshes/sign_board_west_junction_sign.obj" inertia="shell" />
+    <mesh name="mesh_sign_central_parking_sign" file="../scenes/city_sandbox/meshes/sign_board_central_parking_sign.obj" inertia="shell" />
+    <mesh name="mesh_sign_north_construction_sign" file="../scenes/city_sandbox/meshes/sign_board_north_construction_sign.obj" inertia="shell" />
+  </asset>
+  <worldbody>
+    <light name="city_sun" directional="true" pos="3 -3.2 12" dir="-0.23 0.24 -0.94" diffuse="0.88 0.85 0.79" specular="0.24 0.23 0.21" castshadow="true" />
+    <light name="city_sky_fill" directional="true" pos="-4 4.5 9" dir="0.35 -0.35 -0.87" diffuse="0.32 0.36 0.42" specular="0.04 0.04 0.05" castshadow="false" />
+    <camera name="overview" pos="0 -4.35 5.2" xyaxes="1 0 0 0 0.762487002 0.647003533" fovy="48.0" />
+    <camera name="street_chase" pos="1.45 -1.62 0.46" xyaxes="0.0943145477 0.995542448 0 -0.13438357 0.0127310751 0.990847605" fovy="50.0" />
+    <camera name="top_down" pos="0 0 11.2" xyaxes="1 0 0 0 1 0" fovy="32.0" />
+    <camera name="helipad_closeup" pos="1.34 -2.02 1.28" xyaxes="-0.735931012 0.677056531 0 -0.265794477 -0.28890704 0.91972062" fovy="46.0" />
+    <geom name="city_outer_surround_vis" type="box" group="0" contype="0" conaffinity="0" density="0" mass="0" pos="0 0 -0.045" size="15 15 0.02" material="mat_outer_surround" />
+    <geom name="city_ground_deck_vis" class="city_visual" mesh="mesh_city_ground_deck" material="mat_city_ground" />
+    <geom name="city_buildings_brick_vis" class="city_visual" mesh="mesh_city_buildings_brick" material="mat_facade_brick" />
+    <geom name="city_buildings_stucco_vis" class="city_visual" mesh="mesh_city_buildings_stucco" material="mat_facade_stucco" />
+    <geom name="city_buildings_modern_vis" class="city_visual" mesh="mesh_city_buildings_modern" material="mat_facade_modern" />
+    <geom name="city_buildings_sage_vis" class="city_visual" mesh="mesh_city_buildings_sage" material="mat_facade_sage" />
+    <geom name="city_arch_trim_vis" class="city_visual" mesh="mesh_city_arch_trim" material="mat_arch_trim" />
+    <geom name="city_clock_faces_vis" class="city_visual" mesh="mesh_city_clock_faces" material="mat_clock_face" />
+    <geom name="city_roofs_vis" class="city_visual" mesh="mesh_city_roofs" material="mat_roof_slate" />
+    <geom name="city_awnings_vis" class="city_visual" mesh="mesh_city_awnings" material="mat_awning_stripes" />
+    <geom name="city_curbs_sidewalks_vis" class="city_visual" mesh="mesh_city_curbs_sidewalks" material="mat_sidewalk_curb" />
+    <geom name="city_metal_furniture_vis" class="city_visual" mesh="mesh_city_metal_furniture" material="mat_metal_urban" />
+    <geom name="city_lamp_globes_vis" class="city_visual" mesh="mesh_city_lamp_globes" material="mat_lamp_globe" />
+    <geom name="city_wood_bark_vis" class="city_visual" mesh="mesh_city_wood_bark" material="mat_bark_wood" />
+    <geom name="city_foliage_vis" class="city_visual" mesh="mesh_city_foliage" material="mat_foliage_canopy" />
+    <geom name="city_parked_cars_vis" class="city_visual" mesh="mesh_city_parked_cars" material="mat_parked_cars" />
+    <geom name="city_construction_cones_vis" class="city_visual" mesh="mesh_city_construction_cones" material="mat_cone_stripe" />
+    <geom name="city_construction_barricade_vis" class="city_visual" mesh="mesh_city_construction_barricade" material="mat_barricade_hazard" />
+    <geom name="city_skyline_glass_vis" class="city_visual" mesh="mesh_city_skyline_glass" material="mat_skyline_glass" />
+    <geom name="city_skyline_stone_vis" class="city_visual" mesh="mesh_city_skyline_stone" material="mat_skyline_stone" />
+    <geom name="city_helipads_vis" class="city_visual" mesh="mesh_city_helipads" material="mat_helipad_deck" />
+    <geom name="junction_sign_face" class="city_visual" mesh="mesh_sign_west_junction_sign" material="mat_sign_straight" />
+    <geom name="parking_sign_face" class="city_visual" mesh="mesh_sign_central_parking_sign" material="mat_sign_parking" />
+    <geom name="construction_sign_face" class="city_visual" mesh="mesh_sign_north_construction_sign" material="mat_sign_construction" />
+    <geom name="traffic_light_red" type="sphere" group="0" contype="0" conaffinity="0" density="0" mass="0" pos="-0.522 -1.1 0.264" size="0.02" material="mat_tl_red" />
+    <geom name="traffic_light_yellow" type="sphere" group="0" contype="0" conaffinity="0" density="0" mass="0" pos="-0.522 -1.1 0.212" size="0.02" material="mat_tl_yellow" />
+    <geom name="traffic_light_green" type="sphere" group="0" contype="0" conaffinity="0" density="0" mass="0" pos="-0.522 -1.1 0.16" size="0.02" material="mat_tl_green" />
+    <geom name="traffic_light_gantry_red" type="sphere" group="0" contype="0" conaffinity="0" density="0" mass="0" pos="-0.522 -1.61 0.411" size="0.017" material="mat_tl_red" />
+    <geom name="traffic_light_gantry_yellow" type="sphere" group="0" contype="0" conaffinity="0" density="0" mass="0" pos="-0.522 -1.5 0.411" size="0.017" material="mat_tl_yellow" />
+    <geom name="traffic_light_gantry_green" type="sphere" group="0" contype="0" conaffinity="0" density="0" mass="0" pos="-0.522 -1.39 0.411" size="0.017" material="mat_tl_green" />
+    <geom name="city_ground_col" class="city_collision" type="plane" pos="0 0 0" size="4 4 0.05" friction="1 0.01 0.001" />
+    <geom name="col_b_sw_gallery" class="city_collision" type="box" pos="-2.48 -2.48 0.34" size="0.46 0.46 0.34" />
+    <geom name="col_b_sw_gallery_parapet_n" class="city_collision" type="box" pos="-2.48 -2.034 0.697" size="0.46 0.014 0.017" />
+    <geom name="col_b_sw_gallery_parapet_s" class="city_collision" type="box" pos="-2.48 -2.926 0.697" size="0.46 0.014 0.017" />
+    <geom name="col_b_sw_gallery_parapet_w" class="city_collision" type="box" pos="-2.926 -2.48 0.697" size="0.014 0.432 0.017" />
+    <geom name="col_b_sw_gallery_parapet_e" class="city_collision" type="box" pos="-2.034 -2.48 0.697" size="0.014 0.432 0.017" />
+    <geom name="col_b_sw_gallery_hvac" class="city_collision" type="box" pos="-2.48 -2.48 0.718" size="0.2208 0.1656 0.026" />
+    <geom name="col_b_s_bakery" class="city_collision" type="box" pos="-1.42 -2.52 0.28" size="0.46 0.4 0.28" />
+    <geom name="col_b_s_bakery_roof" class="city_collision" type="box" pos="-1.42 -2.52 0.64" size="0.4416 0.384 0.08" />
+    <geom name="col_b_s_hotel" class="city_collision" type="box" pos="-0.3 -2.54 0.39" size="0.51 0.41 0.39" />
+    <geom name="col_b_s_hotel_penthouse" class="city_collision" type="box" pos="-0.3 -2.54 0.8788" size="0.3162 0.2542 0.0988" />
+    <geom name="col_b_s_hotel_hvac" class="city_collision" type="box" pos="-0.3 -2.54 1.0036" size="0.2448 0.1476 0.026" />
+    <geom name="col_b_s_tech" class="city_collision" type="box" pos="0.88 -2.52 0.46" size="0.51 0.4 0.46" />
+    <geom name="col_b_s_tech_parapet_n" class="city_collision" type="box" pos="0.88 -2.134 0.937" size="0.51 0.014 0.017" />
+    <geom name="col_b_s_tech_parapet_s" class="city_collision" type="box" pos="0.88 -2.906 0.937" size="0.51 0.014 0.017" />
+    <geom name="col_b_s_tech_parapet_w" class="city_collision" type="box" pos="0.384 -2.52 0.937" size="0.014 0.372 0.017" />
+    <geom name="col_b_s_tech_parapet_e" class="city_collision" type="box" pos="1.376 -2.52 0.937" size="0.014 0.372 0.017" />
+    <geom name="col_helipad_h1" class="city_collision" type="cylinder" pos="0.88 -2.52 0.94" size="0.28 0.02" friction="1 0.01 0.001" />
+    <geom name="col_b_se_bookstore" class="city_collision" type="box" pos="2.46 -2.46 0.31" size="0.48 0.48 0.31" />
+    <geom name="col_b_se_bookstore_roof" class="city_collision" type="box" pos="2.46 -2.46 0.7" size="0.4608 0.4608 0.08" />
+    <geom name="col_b_w_terrace" class="city_collision" type="box" pos="-2.54 -1.18 0.41" size="0.4 0.52 0.41" />
+    <geom name="col_b_w_terrace_parapet_n" class="city_collision" type="box" pos="-2.54 -0.674 0.837" size="0.4 0.014 0.017" />
+    <geom name="col_b_w_terrace_parapet_s" class="city_collision" type="box" pos="-2.54 -1.686 0.837" size="0.4 0.014 0.017" />
+    <geom name="col_b_w_terrace_parapet_w" class="city_collision" type="box" pos="-2.926 -1.18 0.837" size="0.014 0.492 0.017" />
+    <geom name="col_b_w_terrace_parapet_e" class="city_collision" type="box" pos="-2.154 -1.18 0.837" size="0.014 0.492 0.017" />
+    <geom name="col_b_w_terrace_hvac" class="city_collision" type="box" pos="-2.54 -1.18 0.858" size="0.192 0.1872 0.026" />
+    <geom name="col_b_w_station" class="city_collision" type="box" pos="-2.54 0.14 0.29" size="0.4 0.58 0.29" />
+    <geom name="col_b_w_station_penthouse" class="city_collision" type="box" pos="-2.54 0.14 0.6568" size="0.248 0.3596 0.0768" />
+    <geom name="col_b_w_station_hvac" class="city_collision" type="box" pos="-2.54 0.14 0.7596" size="0.192 0.2088 0.026" />
+    <geom name="col_b_w_lofts" class="city_collision" type="box" pos="-2.54 1.32 0.37" size="0.4 0.44 0.37" />
+    <geom name="col_b_w_lofts_roof" class="city_collision" type="box" pos="-2.54 1.32 0.82" size="0.384 0.4224 0.08" />
+    <geom name="col_b_nw_tower" class="city_collision" type="box" pos="-2.46 2.46 0.53" size="0.48 0.48 0.53" />
+    <geom name="col_b_nw_tower_penthouse" class="city_collision" type="box" pos="-2.46 2.46 1.163" size="0.2976 0.2976 0.103" />
+    <geom name="col_b_nw_tower_hvac" class="city_collision" type="box" pos="-2.46 2.46 1.292" size="0.2304 0.1728 0.026" />
+    <geom name="col_b_n_lofts" class="city_collision" type="box" pos="-1.22 2.54 0.36" size="0.52 0.4 0.36" />
+    <geom name="col_b_n_lofts_parapet_n" class="city_collision" type="box" pos="-1.22 2.926 0.737" size="0.52 0.014 0.017" />
+    <geom name="col_b_n_lofts_parapet_s" class="city_collision" type="box" pos="-1.22 2.154 0.737" size="0.52 0.014 0.017" />
+    <geom name="col_b_n_lofts_parapet_w" class="city_collision" type="box" pos="-1.726 2.54 0.737" size="0.014 0.372 0.017" />
+    <geom name="col_b_n_lofts_parapet_e" class="city_collision" type="box" pos="-0.714 2.54 0.737" size="0.014 0.372 0.017" />
+    <geom name="col_helipad_h2" class="city_collision" type="cylinder" pos="-1.22 2.54 0.74" size="0.28 0.02" friction="1 0.01 0.001" />
+    <geom name="col_b_n_library" class="city_collision" type="box" pos="0.06 2.54 0.33" size="0.57 0.4 0.33" />
+    <geom name="col_b_n_library_roof" class="city_collision" type="box" pos="0.06 2.54 0.74" size="0.5472 0.384 0.08" />
+    <geom name="col_b_n_market" class="city_collision" type="box" pos="1.28 2.54 0.27" size="0.48 0.4 0.27" />
+    <geom name="col_b_n_market_roof" class="city_collision" type="box" pos="1.28 2.54 0.62" size="0.4608 0.384 0.08" />
+    <geom name="col_b_ne_tower" class="city_collision" type="box" pos="2.46 2.46 0.58" size="0.48 0.48 0.58" />
+    <geom name="col_b_ne_tower_penthouse" class="city_collision" type="box" pos="2.46 2.46 1.263" size="0.2976 0.2976 0.103" />
+    <geom name="col_b_ne_tower_hvac" class="city_collision" type="box" pos="2.46 2.46 1.392" size="0.2304 0.1728 0.026" />
+    <geom name="col_b_e_residences" class="city_collision" type="box" pos="2.54 1.18 0.38" size="0.4 0.53 0.38" />
+    <geom name="col_b_e_residences_parapet_n" class="city_collision" type="box" pos="2.54 1.696 0.777" size="0.4 0.014 0.017" />
+    <geom name="col_b_e_residences_parapet_s" class="city_collision" type="box" pos="2.54 0.664 0.777" size="0.4 0.014 0.017" />
+    <geom name="col_b_e_residences_parapet_w" class="city_collision" type="box" pos="2.154 1.18 0.777" size="0.014 0.502 0.017" />
+    <geom name="col_b_e_residences_parapet_e" class="city_collision" type="box" pos="2.926 1.18 0.777" size="0.014 0.502 0.017" />
+    <geom name="col_b_e_residences_hvac" class="city_collision" type="box" pos="2.54 1.18 0.798" size="0.192 0.1908 0.026" />
+    <geom name="col_b_e_studio" class="city_collision" type="box" pos="2.54 -0.02 0.32" size="0.4 0.49 0.32" />
+    <geom name="col_b_e_studio_roof" class="city_collision" type="box" pos="2.54 -0.02 0.72" size="0.384 0.4704 0.08" />
+    <geom name="col_b_e_bistro" class="city_collision" type="box" pos="2.54 -1.24 0.29" size="0.4 0.51 0.29" />
+    <geom name="col_b_e_bistro_roof" class="city_collision" type="box" pos="2.54 -1.24 0.66" size="0.384 0.4896 0.08" />
+    <geom name="col_b_inner_sw_cafe" class="city_collision" type="box" pos="-0.74 -0.86 0.17" size="0.17 0.14 0.17" />
+    <geom name="col_b_inner_sw_cafe_roof" class="city_collision" type="box" pos="-0.74 -0.86 0.3736" size="0.1632 0.1344 0.0336" />
+    <geom name="col_b_inner_se_kiosk" class="city_collision" type="box" pos="0.76 -0.86 0.18" size="0.17 0.14 0.18" />
+    <geom name="col_b_inner_se_kiosk_roof" class="city_collision" type="box" pos="0.76 -0.86 0.3936" size="0.1632 0.1344 0.0336" />
+    <geom name="col_plaza_clock_tower" class="city_collision" type="box" pos="0 -0.94 0.22" size="0.11 0.11 0.22" />
+    <geom name="col_plaza_clock_tower_spire" class="city_collision" type="box" pos="0 -0.94 0.465" size="0.0748 0.0748 0.032" />
+    <geom name="col_tree_s1" class="city_collision" type="cylinder" pos="-0.9 -1.96 0.14" size="0.026 0.14" />
+    <geom name="col_tree_s1_canopy" class="city_collision" type="sphere" pos="-0.9 -1.96 0.288" size="0.11" />
+    <geom name="col_tree_s2" class="city_collision" type="cylinder" pos="0.32 -1.96 0.154" size="0.026 0.154" />
+    <geom name="col_tree_s2_canopy" class="city_collision" type="sphere" pos="0.32 -1.96 0.3168" size="0.12" />
+    <geom name="col_tree_s3" class="city_collision" type="cylinder" pos="1.58 -1.96 0.133" size="0.026 0.133" />
+    <geom name="col_tree_s3_canopy" class="city_collision" type="sphere" pos="1.58 -1.96 0.285" size="0.11" />
+    <geom name="col_tree_w1" class="city_collision" type="cylinder" pos="-1.96 -1.7 0.147" size="0.026 0.147" />
+    <geom name="col_tree_w1_canopy" class="city_collision" type="sphere" pos="-1.96 -1.7 0.3024" size="0.11" />
+    <geom name="col_tree_w2" class="city_collision" type="cylinder" pos="-1.96 0.84 0.154" size="0.026 0.154" />
+    <geom name="col_tree_w2_canopy" class="city_collision" type="sphere" pos="-1.96 0.84 0.3168" size="0.12" />
+    <geom name="col_tree_n1" class="city_collision" type="cylinder" pos="-1.72 1.96 0.14" size="0.026 0.14" />
+    <geom name="col_tree_n1_canopy" class="city_collision" type="sphere" pos="-1.72 1.96 0.288" size="0.11" />
+    <geom name="col_tree_n2" class="city_collision" type="cylinder" pos="0.74 1.96 0.154" size="0.026 0.154" />
+    <geom name="col_tree_n2_canopy" class="city_collision" type="sphere" pos="0.74 1.96 0.3168" size="0.12" />
+    <geom name="col_tree_e1" class="city_collision" type="cylinder" pos="1.96 1.72 0.147" size="0.026 0.147" />
+    <geom name="col_tree_e1_canopy" class="city_collision" type="sphere" pos="1.96 1.72 0.3024" size="0.11" />
+    <geom name="col_tree_e2" class="city_collision" type="cylinder" pos="1.96 -0.62 0.14" size="0.026 0.14" />
+    <geom name="col_tree_e2_canopy" class="city_collision" type="sphere" pos="1.96 -0.62 0.288" size="0.11" />
+    <geom name="col_tree_plaza_w" class="city_collision" type="cylinder" pos="-0.36 -0.94 0.112" size="0.026 0.112" />
+    <geom name="col_tree_plaza_w_canopy" class="city_collision" type="sphere" pos="-0.36 -0.94 0.265" size="0.09" />
+    <geom name="col_tree_plaza_e" class="city_collision" type="cylinder" pos="0.36 -0.94 0.112" size="0.026 0.112" />
+    <geom name="col_tree_plaza_e_canopy" class="city_collision" type="sphere" pos="0.36 -0.94 0.265" size="0.09" />
+    <geom name="col_lamp_s1" class="city_collision" type="cylinder" pos="0.16 -1.9 0.22" size="0.018 0.22" />
+    <geom name="col_lamp_s2" class="city_collision" type="cylinder" pos="-1.22 -1.9 0.22" size="0.018 0.22" />
+    <geom name="col_lamp_w1" class="city_collision" type="cylinder" pos="-1.9 -0.78 0.22" size="0.018 0.22" />
+    <geom name="col_lamp_w2" class="city_collision" type="cylinder" pos="-1.9 0.56 0.22" size="0.018 0.22" />
+    <geom name="col_lamp_n1" class="city_collision" type="cylinder" pos="-0.66 1.9 0.22" size="0.018 0.22" />
+    <geom name="col_lamp_n2" class="city_collision" type="cylinder" pos="0.56 1.9 0.22" size="0.018 0.22" />
+    <geom name="col_lamp_e1" class="city_collision" type="cylinder" pos="1.9 0.6 0.22" size="0.018 0.22" />
+    <geom name="col_lamp_e2" class="city_collision" type="cylinder" pos="1.9 -0.82 0.22" size="0.018 0.22" />
+    <geom name="col_car_south_teal" class="city_collision" type="box" pos="1.06 -1.94 0.06" size="0.15 0.072 0.06" quat="0 0 0 1" />
+    <geom name="col_car_west_cream" class="city_collision" type="box" pos="-1.94 -0.22 0.06" size="0.15 0.072 0.06" quat="0.707106781 0 0 0.707106781" />
+    <geom name="col_car_north_burgundy" class="city_collision" type="box" pos="-1.14 1.94 0.06" size="0.15 0.072 0.06" quat="1 0 0 0" />
+    <geom name="col_car_east_navy" class="city_collision" type="box" pos="1.94 0.14 0.06" size="0.15 0.072 0.06" quat="0.707106781 0 0 -0.707106781" />
+    <geom name="col_car_east_teal" class="city_collision" type="box" pos="1.94 -1.42 0.06" size="0.15 0.072 0.06" quat="0.707106781 0 0 -0.707106781" />
+    <geom name="col_bench_s1" class="city_collision" type="box" pos="-0.3 -2.02 0.055" size="0.036 0.095 0.055" quat="0.707106781 0 0 0.707106781" />
+    <geom name="col_bench_w1" class="city_collision" type="box" pos="-2.02 0.3 0.055" size="0.036 0.095 0.055" quat="1 0 0 0" />
+    <geom name="col_bench_n1" class="city_collision" type="box" pos="0.18 2.02 0.055" size="0.036 0.095 0.055" quat="0.707106781 0 0 -0.707106781" />
+    <geom name="col_bench_e1" class="city_collision" type="box" pos="2.02 1.12 0.055" size="0.036 0.095 0.055" quat="0 0 0 1" />
+    <geom name="col_bench_plaza_sw" class="city_collision" type="box" pos="-0.52 -0.96 0.055" size="0.036 0.095 0.055" quat="1 0 0 0" />
+    <geom name="col_bench_plaza_se" class="city_collision" type="box" pos="0.52 -0.96 0.055" size="0.036 0.095 0.055" quat="0 0 0 1" />
+    <geom name="col_west_junction_sign" class="city_collision" type="cylinder" pos="-1.1 0.675 0.11184" size="0.012 0.11184" />
+    <geom name="col_west_junction_sign_board" class="city_collision" type="box" pos="-1.1 0.666 0.18" size="0.006 0.078 0.078" quat="0.707106781 0 0 -0.707106781" />
+    <geom name="col_central_parking_sign" class="city_collision" type="cylinder" pos="0.415 -0.1 0.111" size="0.012 0.111" />
+    <geom name="col_central_parking_sign_board" class="city_collision" type="box" pos="0.406 -0.1 0.18" size="0.006 0.075 0.075" quat="0 0 0 1" />
+    <geom name="col_north_construction_sign" class="city_collision" type="cylinder" pos="0.075 1.89 0.10136" size="0.012 0.10136" />
+    <geom name="col_north_construction_sign_board" class="city_collision" type="box" pos="0.066 1.89 0.18" size="0.006 0.08 0.071" quat="0 0 0 1" />
+    <geom name="col_plaza_hedge_0" class="city_collision" type="box" pos="-0.34 -0.78 0.045" size="0.105 0.036 0.045" />
+    <geom name="col_plaza_hedge_1" class="city_collision" type="box" pos="0.34 -0.78 0.045" size="0.105 0.036 0.045" />
+    <geom name="col_plaza_hedge_2" class="city_collision" type="box" pos="-0.34 -1.06 0.045" size="0.105 0.036 0.045" />
+    <geom name="col_plaza_hedge_3" class="city_collision" type="box" pos="0.34 -1.06 0.045" size="0.105 0.036 0.045" />
+    <geom name="col_traffic_light_pillar_right" class="city_collision" type="cylinder" pos="-0.56 -1.1 0.218" size="0.032 0.218" />
+    <geom name="col_traffic_light_pillar_left" class="city_collision" type="cylinder" pos="-0.56 -1.94 0.218" size="0.024 0.218" />
+    <geom name="col_traffic_light_overhead_bar" class="city_collision" type="box" pos="-0.56 -1.52 0.411" size="0.024 0.42 0.029" />
+    <geom name="col_construction_cone_0_base" class="city_collision" type="box" pos="0 1.5 0.012" size="0.07 0.07 0.012" rgba="0.25 0.25 0.28 1" />
+    <geom name="col_construction_cone_0" class="city_collision" type="cylinder" pos="0 1.5 0.14" size="0.044 0.14" rgba="0.95 0.45 0.12 1" />
+    <geom name="col_construction_cone_1_base" class="city_collision" type="box" pos="0.15 1.37 0.012" size="0.07 0.07 0.012" rgba="0.25 0.25 0.28 1" />
+    <geom name="col_construction_cone_1" class="city_collision" type="cylinder" pos="0.15 1.37 0.14" size="0.044 0.14" rgba="0.95 0.45 0.12 1" />
+    <geom name="col_construction_cone_2_base" class="city_collision" type="box" pos="0.15 1.63 0.012" size="0.07 0.07 0.012" rgba="0.25 0.25 0.28 1" />
+    <geom name="col_construction_cone_2" class="city_collision" type="cylinder" pos="0.15 1.63 0.14" size="0.044 0.14" rgba="0.95 0.45 0.12 1" />
+    <geom name="col_construction_barricade" class="city_collision" type="box" pos="0.29 1.5 0.15" size="0.05 0.18 0.15" rgba="0.95 0.45 0.12 1" />
+    <geom name="col_perimeter_south" class="city_collision" type="box" pos="0 -2.975 0.12" size="3 0.025 0.12" />
+    <geom name="col_perimeter_north" class="city_collision" type="box" pos="0 2.975 0.12" size="3 0.025 0.12" />
+    <geom name="col_perimeter_west" class="city_collision" type="box" pos="-2.975 0 0.12" size="0.025 3 0.12" />
+    <geom name="col_perimeter_east" class="city_collision" type="box" pos="2.975 0 0.12" size="0.025 3 0.12" />
+    <body name="kite1" childclass="kite1" pos="0.88 -2.52 0.96" quat="0.707106781 0 0 0.707106781">
+      <freejoint name="kite1_freejoint" />
+      <inertial pos="0.00013 -0.00024 0.0352" mass="0.279200" diaginertia="0.00084 0.00086 0.00148" />
+      <geom name="kite1_top_plate_vis" class="kite1_visual" mesh="kite1_top_plate" material="kite1_carbon" />
+      <geom name="kite1_duct_quad_vis" class="kite1_visual" mesh="kite1_duct_quad" material="kite1_graphite_pa12" />
+      <geom name="kite1_landing_pads_vis" class="kite1_visual" mesh="kite1_landing_pads" material="kite1_tpu_dark" />
+      <geom name="kite1_canopy_vis" class="kite1_visual" mesh="kite1_canopy" material="kite1_copper_accent" />
+      <geom name="kite1_battery_bridge_vis" class="kite1_visual" mesh="kite1_battery_bridge" material="kite1_graphite_pa12" />
+      <geom name="kite1_nylon_standoffs_vis" class="kite1_visual" mesh="kite1_nylon_standoffs" material="kite1_nylon" />
+      <geom name="kite1_motors_vis" class="kite1_visual" mesh="kite1_motors" material="kite1_motor_gunmetal" />
+      <geom name="kite1_carrier_pcb_vis" class="kite1_visual" mesh="kite1_carrier_pcb" material="kite1_carrier_black" />
+      <geom name="kite1_radxa_pcb_vis" class="kite1_visual" mesh="kite1_radxa_pcb" material="kite1_pcb_emerald" />
+      <geom name="kite1_heatsink_vis" class="kite1_visual" mesh="kite1_heatsink" material="kite1_aluminum" />
+      <geom name="kite1_avionics_dark_vis" class="kite1_visual" mesh="kite1_avionics_dark" material="kite1_charcoal" />
+      <geom name="kite1_duct_0_col" class="kite1_collision" type="cylinder" pos="0.055 -0.055 0.013" size="0.045 0.009" />
+      <geom name="kite1_landing_pad_0_col" class="kite1_collision" type="cylinder" pos="0.0875 -0.0875 0.002" size="0.012 0.002" />
+      <geom name="kite1_duct_1_col" class="kite1_collision" type="cylinder" pos="-0.055 0.055 0.013" size="0.045 0.009" />
+      <geom name="kite1_landing_pad_1_col" class="kite1_collision" type="cylinder" pos="-0.0875 0.0875 0.002" size="0.012 0.002" />
+      <geom name="kite1_duct_2_col" class="kite1_collision" type="cylinder" pos="0.055 0.055 0.013" size="0.045 0.009" />
+      <geom name="kite1_landing_pad_2_col" class="kite1_collision" type="cylinder" pos="0.0875 0.0875 0.002" size="0.012 0.002" />
+      <geom name="kite1_duct_3_col" class="kite1_collision" type="cylinder" pos="-0.055 -0.055 0.013" size="0.045 0.009" />
+      <geom name="kite1_landing_pad_3_col" class="kite1_collision" type="cylinder" pos="-0.0875 -0.0875 0.002" size="0.012 0.002" />
+      <geom name="kite1_core_col" class="kite1_collision" type="box" pos="0.004 0 0.048" size="0.046 0.025 0.022" />
+      <site name="base_link_site" group="4" type="sphere" pos="0 0 0.027" size="0.005" rgba="0.15 0.80 0.85 1.0" />
+      <site name="imu_site" group="4" type="box" pos="0 0 0.021" size="0.008 0.008 0.002" rgba="0.15 0.80 0.85 1.0" />
+      <site name="tof_down_site" group="4" type="cylinder" pos="0 0 0.0065" quat="0 1 0 0" size="0.004 0.002" rgba="0.95 0.25 0.25 1.0" />
+      <site name="optical_flow_site" group="4" type="cylinder" pos="0 0 0.0065" quat="0 1 0 0" size="0.004 0.002" rgba="0.95 0.60 0.15 1.0" />
+      <site name="front_camera_site" group="4" type="box" pos="0.08194 0.0 0.04731" size="0.005 0.008 0.008" rgba="0.95 0.25 0.25 1.0" />
+      <camera name="front_camera" pos="0.08194 0.0 0.04731" quat="-0.54167522 -0.45451948 0.45451948 0.54167522" fovy="50.0" />
+      <site name="rotor_0_site" group="4" type="cylinder" pos="0.0550 -0.0550 0.0122" size="0.006 0.002" rgba="0.92 0.45 0.10 1.0" />
+      <body name="rotor_0_link" pos="0.0550 -0.0550 0.0122">
+        <joint name="rotor_0_joint" class="kite1_rotor" />
+        <inertial pos="0 0 0" mass="0.001800" diaginertia="1.5e-07 1.5e-07 3.0e-07" />
+        <geom name="rotor_0_prop_vis" class="kite1_visual" mesh="kite1_prop_ccw" material="kite1_charcoal" />
+      </body>
+      <site name="rotor_1_site" group="4" type="cylinder" pos="-0.0550 0.0550 0.0122" size="0.006 0.002" rgba="0.92 0.45 0.10 1.0" />
+      <body name="rotor_1_link" pos="-0.0550 0.0550 0.0122">
+        <joint name="rotor_1_joint" class="kite1_rotor" />
+        <inertial pos="0 0 0" mass="0.001800" diaginertia="1.5e-07 1.5e-07 3.0e-07" />
+        <geom name="rotor_1_prop_vis" class="kite1_visual" mesh="kite1_prop_ccw" material="kite1_charcoal" />
+      </body>
+      <site name="rotor_2_site" group="4" type="cylinder" pos="0.0550 0.0550 0.0122" size="0.006 0.002" rgba="0.92 0.45 0.10 1.0" />
+      <body name="rotor_2_link" pos="0.0550 0.0550 0.0122">
+        <joint name="rotor_2_joint" class="kite1_rotor" />
+        <inertial pos="0 0 0" mass="0.001800" diaginertia="1.5e-07 1.5e-07 3.0e-07" />
+        <geom name="rotor_2_prop_vis" class="kite1_visual" mesh="kite1_prop_cw" material="kite1_charcoal" />
+      </body>
+      <site name="rotor_3_site" group="4" type="cylinder" pos="-0.0550 -0.0550 0.0122" size="0.006 0.002" rgba="0.92 0.45 0.10 1.0" />
+      <body name="rotor_3_link" pos="-0.0550 -0.0550 0.0122">
+        <joint name="rotor_3_joint" class="kite1_rotor" />
+        <inertial pos="0 0 0" mass="0.001800" diaginertia="1.5e-07 1.5e-07 3.0e-07" />
+        <geom name="rotor_3_prop_vis" class="kite1_visual" mesh="kite1_prop_cw" material="kite1_charcoal" />
+      </body>
+    </body>
+  </worldbody>
+  <actuator>
+    <general name="rotor_0_thrust" site="rotor_0_site" gear="0 0 1 0 0 -0.016" ctrllimited="true" ctrlrange="0 2.206" />
+    <general name="rotor_1_thrust" site="rotor_1_site" gear="0 0 1 0 0 -0.016" ctrllimited="true" ctrlrange="0 2.206" />
+    <general name="rotor_2_thrust" site="rotor_2_site" gear="0 0 1 0 0 0.016" ctrllimited="true" ctrlrange="0 2.206" />
+    <general name="rotor_3_thrust" site="rotor_3_site" gear="0 0 1 0 0 0.016" ctrllimited="true" ctrlrange="0 2.206" />
+    <velocity name="rotor_0_spin" joint="rotor_0_joint" kv="0.001" ctrllimited="true" ctrlrange="-600 600" />
+    <velocity name="rotor_1_spin" joint="rotor_1_joint" kv="0.001" ctrllimited="true" ctrlrange="-600 600" />
+    <velocity name="rotor_2_spin" joint="rotor_2_joint" kv="0.001" ctrllimited="true" ctrlrange="-600 600" />
+    <velocity name="rotor_3_spin" joint="rotor_3_joint" kv="0.001" ctrllimited="true" ctrlrange="-600 600" />
+  </actuator>
+  <sensor>
+    <accelerometer name="imu_accel" site="imu_site" />
+    <gyro name="imu_gyro" site="imu_site" />
+    <rangefinder name="tof_down_range" site="tof_down_site" cutoff="2.5" />
+    <subtreecom name="kite1_com" body="kite1" />
+  </sensor>
+</mujoco>

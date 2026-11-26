@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "name": "city-sandbox",
-  "label": "Virtual City Sandbox (6.0 m x 6.0 m, S2-LeKiwi Smart-City Circuit)",
+  "label": "Virtual City Sandbox (6.0 m x 6.0 m, S2-LeKiwi Circuit + S6-Kite1 Rooftop Helipads)",
   "sandbox_size_m": 6.0,
   "circuit": {
     "core_size_m": 3.6,
@@ -67,13 +67,27 @@
         "body_name": "mobile-lekiwi",
         "model": "robots/lekiwi/mujoco/lekiwi_base/model.xml",
         "root_body": "lekiwi_base",
+        "upstream_manifest": "robots/lekiwi/UPSTREAM.json",
         "output": "build/city-sandbox-lekiwi.xml"
       },
       "lekiwi_full": {
         "body_name": "mobile-manipulator-lekiwi",
         "model": "robots/lekiwi/mujoco/lekiwi_full/model.xml",
         "root_body": "lekiwi_full",
+        "upstream_manifest": "robots/lekiwi/UPSTREAM.json",
         "output": "build/city-sandbox-lekiwi-full.xml"
+      },
+      "kite1": {
+        "body_name": "drone-kite1",
+        "model": "robots/kite1/mujoco/kite1/model.xml",
+        "root_body": "kite1",
+        "upstream_manifest": "robots/kite1/UPSTREAM.json",
+        "output": "build/city-sandbox-kite1.xml",
+        "spawn": {
+          "pos": [0.88, -2.52, 0.960],
+          "yaw_rad": 1.5707963267948966,
+          "radius_m": 0.11
+        }
       }
     },
     "spawn": {
@@ -180,7 +194,7 @@
     {"id": "b_sw_gallery", "xy": [-2.48, -2.48], "size_xy": [0.92, 0.92], "height_m": 0.68, "style": "stucco", "roof": "flat", "awning": "north", "hvac": true},
     {"id": "b_s_bakery", "xy": [-1.42, -2.52], "size_xy": [0.92, 0.80], "height_m": 0.56, "style": "brick", "roof": "gable", "awning": "north", "hvac": false},
     {"id": "b_s_hotel", "xy": [-0.30, -2.54], "size_xy": [1.02, 0.82], "height_m": 0.78, "style": "stucco", "roof": "stepped", "awning": "north", "hvac": true},
-    {"id": "b_s_tech", "xy": [0.88, -2.52], "size_xy": [1.02, 0.80], "height_m": 0.92, "style": "modern", "roof": "flat", "awning": "north", "hvac": true},
+    {"id": "b_s_tech", "xy": [0.88, -2.52], "size_xy": [1.02, 0.80], "height_m": 0.92, "style": "modern", "roof": "flat", "awning": "north", "hvac": false, "helipad": {"id": "H1", "label": "South Tech Rooftop Helipad H1", "diameter_m": 0.56, "deck_z_m": 0.960, "pedestal_height_m": 0.040}},
     {"id": "b_se_bookstore", "xy": [2.46, -2.46], "size_xy": [0.96, 0.96], "height_m": 0.62, "style": "sage", "roof": "hip", "awning": "west", "hvac": false},
 
     {"id": "b_w_terrace", "xy": [-2.54, -1.18], "size_xy": [0.80, 1.04], "height_m": 0.82, "style": "brick", "roof": "flat", "awning": "east", "hvac": true},
@@ -188,7 +202,7 @@
     {"id": "b_w_lofts", "xy": [-2.54, 1.32], "size_xy": [0.80, 0.88], "height_m": 0.74, "style": "sage", "roof": "gable", "awning": "east", "hvac": false},
     {"id": "b_nw_tower", "xy": [-2.46, 2.46], "size_xy": [0.96, 0.96], "height_m": 1.06, "style": "modern", "roof": "stepped", "awning": "south", "hvac": true},
 
-    {"id": "b_n_lofts", "xy": [-1.22, 2.54], "size_xy": [1.04, 0.80], "height_m": 0.72, "style": "brick", "roof": "flat", "awning": "south", "hvac": true},
+    {"id": "b_n_lofts", "xy": [-1.22, 2.54], "size_xy": [1.04, 0.80], "height_m": 0.72, "style": "brick", "roof": "flat", "awning": "south", "hvac": false, "helipad": {"id": "H2", "label": "North Lofts Rooftop Helipad H2", "diameter_m": 0.56, "deck_z_m": 0.760, "pedestal_height_m": 0.040}},
     {"id": "b_n_library", "xy": [0.06, 2.54], "size_xy": [1.14, 0.80], "height_m": 0.66, "style": "stucco", "roof": "hip", "awning": "south", "hvac": false},
     {"id": "b_n_market", "xy": [1.28, 2.54], "size_xy": [0.96, 0.80], "height_m": 0.54, "style": "sage", "roof": "gable", "awning": "south", "hvac": false},
     {"id": "b_ne_tower", "xy": [2.46, 2.46], "size_xy": [0.96, 0.96], "height_m": 1.16, "style": "modern", "roof": "stepped", "awning": "west", "hvac": true},
@@ -262,6 +276,12 @@
       "target": [0.0, 0.0, 0.0],
       "up": [0.0, 1.0, 0.0],
       "fovy_deg": 32.0
+    },
+    "helipad_closeup": {
+      "position": [1.34, -2.02, 1.28],
+      "target": [0.88, -2.52, 0.99],
+      "up": [0.0, 0.0, 1.0],
+      "fovy_deg": 46.0
     }
   },
   "inspection_poses": {

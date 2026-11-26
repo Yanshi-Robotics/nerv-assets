@@ -1128,12 +1128,107 @@ def generate_road_signs() -> list[Path]:
     return outputs
 
 
+def generate_helipad_texture() -> Path:
+    """Render 1024x1024 weathered rooftop concrete helipad deck with yellow safety circle & crisp white 'H'."""
+    S = 1024
+    rng = np.random.default_rng(20261125)
+    yy, xx = np.mgrid[0:S, 0:S].astype(np.float32)
+    cx = cy = (S - 1) * 0.5
+    dx = (xx - cx) / (S * 0.5)
+    dy = (yy - cy) / (S * 0.5)
+    rr = np.sqrt(dx * dx + dy * dy)
+
+    # Weathered dark slate-concrete deck with subtle radial AO + fine aggregate speckle
+    coarse = rng.normal(0.0, 5.5, (S // 8, S // 8)).astype(np.float32)
+    coarse = np.asarray(
+        Image.fromarray(np.clip(coarse + 128.0, 0, 255).astype(np.uint8)).resize((S, S), Image.Resampling.BILINEAR),
+        dtype=np.float32,
+    ) - 128.0
+    fine = rng.normal(0.0, 3.2, (S, S)).astype(np.float32)
+    radial_ao = 1.0 - 0.14 * np.clip((rr - 0.65) / 0.35, 0.0, 1.0)
+    base_r = np.clip((88.0 + coarse * 0.9 + fine) * radial_ao, 36, 145)
+    base_g = np.clip((92.0 + coarse * 0.9 + fine) * radial_ao, 38, 150)
+    base_b = np.clip((98.0 + coarse * 0.9 + fine) * radial_ao, 42, 158)
+    arr = np.stack([base_r, base_g, base_b], axis=-1).astype(np.uint8)
+
+    # Subtle concrete panel expansion seams
+    arr[S // 2 - 2 : S // 2 + 2, :, :] = np.clip(arr[S // 2 - 2 : S // 2 + 2, :, :].astype(np.int16) - 14, 0, 255).astype(np.uint8)
+    arr[:, S // 2 - 2 : S // 2 + 2, :] = np.clip(arr[:, S // 2 - 2 : S // 2 + 2, :].astype(np.int16) - 14, 0, 255).astype(np.uint8)
+
+    # 2x supersampled paint overlay for razor-sharp aviation markings
+    SS = 2
+    P = S * SS
+    pc = P * 0.5
+    paint = Image.new("RGBA", (P, P), (0, 0, 0, 0))
+    pd = ImageDraw.Draw(paint)
+
+    # Outer dark rubber/tar rim & high-visibility amber-yellow perimeter warning circle
+    YELLOW = (244, 198, 26, 242)
+    WHITE = (246, 248, 252, 244)
+    CHARCOAL = (42, 46, 52, 240)
+
+    def draw_ring(r_out_norm: float, r_in_norm: float, color: tuple[int, int, int, int]) -> None:
+        ro = r_out_norm * (P * 0.5)
+        ri = r_in_norm * (P * 0.5)
+        pd.ellipse((pc - ro, pc - ro, pc + ro, pc + ro), fill=color)
+        pd.ellipse((pc - ri, pc - ri, pc + ri, pc + ri), fill=(0, 0, 0, 0))
+
+    # Draw outer rim ring, yellow warning circle, and dashed inner landing aiming ring
+    ro_rim = 0.98 * (P * 0.5)
+    ri_rim = 0.91 * (P * 0.5)
+    pd.ellipse((pc - ro_rim, pc - ro_rim, pc + ro_rim, pc + ro_rim), fill=CHARCOAL)
+    pd.ellipse((pc - ri_rim, pc - ri_rim, pc + ri_rim, pc + ri_rim), fill=(0, 0, 0, 0))
+
+    # Yellow high-contrast safety circle (ICAO / FAA rooftop FATO perimeter ring)
+    ro_y = 0.89 * (P * 0.5)
+    ri_y = 0.78 * (P * 0.5)
+    pd.ellipse((pc - ro_y, pc - ro_y, pc + ro_y, pc + ro_y), fill=YELLOW)
+    pd.ellipse((pc - ri_y, pc - ri_y, pc + ri_y, pc + ri_y), fill=(0, 0, 0, 0))
+
+    # Subtle cardinal aiming ticks between outer rim and yellow ring
+    for ang_deg in range(0, 360, 45):
+        ang = math.radians(ang_deg)
+        r0 = 0.915 * (P * 0.5)
+        r1 = 0.965 * (P * 0.5)
+        p0 = (pc + r0 * math.cos(ang), pc + r0 * math.sin(ang))
+        p1 = (pc + r1 * math.cos(ang), pc + r1 * math.sin(ang))
+        pd.line([p0, p1], fill=YELLOW, width=26 if ang_deg % 90 == 0 else 14)
+
+    # Crisp white inner TLOF aiming circle
+    ro_w = 0.69 * (P * 0.5)
+    ri_w = 0.625 * (P * 0.5)
+    pd.ellipse((pc - ro_w, pc - ro_w, pc + ro_w, pc + ro_w), fill=WHITE)
+    pd.ellipse((pc - ri_w, pc - ri_w, pc + ri_w, pc + ri_w), fill=(0, 0, 0, 0))
+
+    # Bold aviation 'H' centered inside the white circle (aligned so top of H faces +Y / north)
+    h_half_h = 0.36 * (P * 0.5)
+    h_half_w = 0.28 * (P * 0.5)
+    stroke = 0.115 * (P * 0.5)
+    # Left & right vertical bars of H
+    pd.rectangle((pc - h_half_w, pc - h_half_h, pc - h_half_w + stroke, pc + h_half_h), fill=WHITE)
+    pd.rectangle((pc + h_half_w - stroke, pc - h_half_h, pc + h_half_w, pc + h_half_h), fill=WHITE)
+    # Crossbar of H
+    pd.rectangle((pc - h_half_w, pc - stroke * 0.52, pc + h_half_w, pc + stroke * 0.52), fill=WHITE)
+
+    # Composite with gentle paint micro-wear
+    paint_ds = paint.resize((S, S), resample=Image.Resampling.LANCZOS)
+    p_arr = np.asarray(paint_ds, dtype=np.float32)
+    wear = np.clip(0.94 + rng.normal(0.0, 0.035, (S, S, 1)), 0.80, 1.0)
+    alpha = (p_arr[:, :, 3:4] / 255.0) * wear
+    comp = arr.astype(np.float32) * (1.0 - alpha) + p_arr[:, :, :3] * alpha
+    out_im = Image.fromarray(np.clip(comp, 0, 255).astype(np.uint8), mode="RGB")
+    out_path = TEX_DIR / "helipad_deck.png"
+    out_im.save(out_path, optimize=True)
+    return out_path
+
+
 def generate_all(config_path: Path = CONFIG_PATH) -> list[Path]:
     cfg = json.loads(config_path.read_text(encoding="utf-8"))
     TEX_DIR.mkdir(parents=True, exist_ok=True)
     files = [generate_ground_albedo(cfg)]
     files.extend(generate_facades_and_materials())
     files.extend(generate_road_signs())
+    files.append(generate_helipad_texture())
     return files
 
 

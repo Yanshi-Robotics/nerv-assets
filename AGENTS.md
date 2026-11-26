@@ -220,3 +220,177 @@ G1 是用 `import_from_menagerie.py` 导入的——**改上游模型走那个�
 - `tools/check_workbench.py` checks asset hashes, settling and endpoint position reach, and optionally renders `assets/so101/`. Position reach is not a collision-free path, grasp or task demonstration.
 - `robots/so101/` is pinned unmodified Menagerie content, with Apache 2.0 license and `UPSTREAM.json`. Change the generated copy rather than vendored bytes.
 - `scenes/so101_workbench/evaluate.py` is offline/operator measurement. Never insert its object coordinates or scores into agent observations. No manipulation policy is shipped here.
+
+## 补充工作约定与本机说明（原 CLAUDE.md 并入，2026-11-22）
+
+### 当前开发入口（2026-10-29）
+
+资产仓库在 NERV 中的检出目录已统一为 `nerv-assets/`，远端为 `Yanshi-Robotics/nerv-assets`。
+开发与验证使用 NERV 托管构建记录中的解释器，环境和依赖位于 `NERV_HOME`。
+不要按下方历史记录借用课程、Isaac Lab 或其他项目环境，也不要在源码内创建虚拟环境。
+源码、安装包和外部注册目录统一为 `nerv-assets/`；旧 `worlds/` 格式不兼容，需重新安装。
+
+### 历史本机事实（不作为当前环境入口）
+
+- **通用方法位置**：`~/0000-百工大厦/AGENT-RULES/README.md`。项目专有方法仍以本仓文档为准。
+- **本仓没有专属 python 环境**（2026-08-05 实扫更正：旧说法"仓内 `.venv/`"已不成立，那个目录不存在；
+  `miniforge3/envs/alice` 装的是 fastapi + huggingface_hub，**不是这个仓的**）。直接借现成的：
+
+  | 环境 | mujoco | 别的 | 什么时候用它 |
+  |---|---|---|---|
+  | ⭐ `~/miniforge3/envs/isaaclab/bin/python` | 3.10.0 | glfw / **trimesh 4.5.1** / numpy / PIL | **默认用这个**——唯一同时有 mujoco 和 trimesh 的，转外部网格资产要 trimesh |
+  | `~/0001-Yanshi-Group/2080-Jeff-Liu-Lab/2081-Robotics/ANIMA-PROJECTS/anima-zero/world/sim-house-nav/.venv/bin/python` | 3.10.0 | glfw / numpy / PIL | 想按**消费方实际环境**验一遍时用（⚠️ 路径 2026-08-20 第三次更新；⛔ 该 venv 08-19 搬迁时被删、至今未重建，用前先建） |
+
+  两个都实测能编译本仓产物。生成脚本本身只需要 `mujoco numpy pillow`（`walkthrough.py` 另需 `glfw`，
+  AGENTS.md 的安装行漏写了它）。
+
+- ⭐ **`decor/hulls.py`（CoACD 凸分解）要用 `~/miniforge3/envs/infinigen/bin/python`**
+  ——本机只有那个环境装了 `coacd`（1.0.11）与 `trimesh` 3.22.5，`isaaclab` 那个**没装 coacd**。
+  ⛔ 这条是**本机事实，故意不写进公开的 `hulls.py`**：那份文件只说「`pip install coacd trimesh`」，
+  因为环境名对外部 clone 的人毫无意义（2026-08-22 push 前扫出来并改掉的）。
+  ⚠️ 那个 env 里的 `infinigen` 包本身是**坏的**（editable 指向已删除的
+  `2026-summer-career-projects/…`），但我们只用它的 coacd/trimesh，不 import infinigen，所以无妨。
+- `__pycache__/` 是本地产物，已 gitignore（⚠️ `preview/`/`output/` 两条 2026-08-08 已删，仓里根本没这两个目录）。
+
+### 不入库清单（提交前核一遍 `git status`）
+
+- `.claude/`（已弃用）
+- `.venv/`、`__pycache__/`、`*.pyc`（⚠️ `preview/`/`output/` 两条 2026-08-08 已从 .gitignore 删除：仓里根本没有这两个目录，而 `output/` 那条还和它自己的注释反着说）
+- ⛔ **`build/` 不在此列**：里面的产物是**入库的交付物**，.gitignore 里显式反选过
+
+### 消费方联动（改了这里要想到那边）
+
+- **anima-zero 的 `sim-house-nav` 世界**是主要消费方：它经 `HOUSENAV_ASSETS_ROOT` 挂到本仓，
+  读 **`build/<场景>-<机器人>.xml`**（2026-08-08 起；`house-<机器人>.xml` 是两代之前的名字）
+  + `robots/manifest.py` + `policies/*/contract.json`。
+  ⭐ 它拿路径的唯一方式是 `os.path.join(ASSETS_ROOT, scenes().scene_filename(...))`，
+  所以 v0.10 把产物挪进 `build/` 时**那边一个字都没改**（三个 key 各实测过一次）。
+  ⚠️ 但它 `scene_assets.py:113` 的报错文案还写着老的 `python make_house.py`（现在是
+  `python tools/make_house.py`）——只是字符串，等下次有跨仓授权时顺手改。
+  改布局 / 改机器人清单 / 换策略之后，那边的导航行为会跟着变——换装策略时顺手在那边实测一次。
+- **unitree-g1-locomotion** 是策略的来源仓：`policies/` 里的 ONNX 与契约都是从那边导出来的，
+  本仓不训练。策略换装时，契约若与旧版观测布局逐位相同，可以不重导，但要把依据写进契约的
+  `layout_carryover` 字段，`generated_utc` 不许谎报。
+- G1 策略当前带**线速度死区**：命令只能取 0 或 ≥0.2，(0, 0.2] 策略没见过；屋内闭环转身用
+  `turn_vx = 0.0`（旧策略当年要带 0.3 m/s 才转得动）。
+
+### 踩坑留痕
+
+- 2026-07-26 场景目录扁平化后，`make_docs_images.py` 的输出路径还是 `../docs/images`，
+  配图被写到仓库外面，脚本照常打印「完成」、README 的图一张没更新。
+  **教训**：目录一动，所有 `..` 相对路径重新数一遍；"脚本没报错"不等于"产物到位"。
+- 2026-07-28 玄关地板过曝，修法是走源码重生成（新 marble_greige 纹理 + 低光泽地面材质），
+  不是手改产物。
+
+### 2026-08-06 apt1（当时叫 house3，v0.8）这一轮
+
+**环境**：默认 `~/miniforge3/envs/isaaclab/bin/python`（mujoco 3.10 + trimesh 4.5.1）。
+本轮另装了 `fast-simplification`（减面用，MIT，只依赖 numpy）。
+
+- ⛔⛔ **在「网格探出碰撞盒」上白转了六轮**，因为我一直去**放大碰撞盒**。
+  没用——`_fit_scale` 会把网格按比例一起撑大，超出量原封不动。
+  当时判定的三条根因：
+  ① MuJoCo 按**重心**把 mesh 顶点平移到原点，而管线记的是**包围盒中心**（实测最大差 312 cm）；
+  ② lock 里的包围盒取自导出**之前**的 trimesh 对象，和落盘的 OBJ 差最多 14%；
+  ③ 多部件资产往往**偏心**，按"关于原点对称"摆就会探出一侧。
+  → 新写 `decor/calibrate.py`，从编译出来的探针模型读 `m.mesh_pos` 与真实顶点，把三样都写回 lock。
+  **教训：连续几轮同一个症状没收敛，说明修的不是根因，该停下来量而不是继续调参。**
+
+  > ⛔⛔ **2026-08-07 追记：上面第 ① 条只对了一半，而且由它推出的修法是错的。**
+  > 这是同一个教训的第二层——**当时以为"停下来量"已经量到底了，其实没有。**
+  >
+  > - MuJoCo 编译 `<mesh>` 时**不只平移到重心，还会把顶点旋转到惯性主轴系**（量在 `mesh_quat`）。
+  >   calibrate 只把 `mesh_pos` 加了回去、漏了旋转，于是写进 lock 的包围盒是"轴被置换过"的。
+  >   **这才是网格被缩小的真因**，而且它一直藏在"看着挺对"的 48 项绿灯后面整整一版。
+  > - 更要命的是由 ① 推出的那句"生成器摆位时改用重心"：**MuJoCo 自己就把这个重定位量补偿掉了**
+  >   （抄进 `geom_pos`/`geom_quat`，实测世界 bbox 与文件 bbox 逐位相同）。再加一次 = 双重施加，
+  >   多部件资产的每个部件往外飞自己的重心那么远。**这才是条案和床头柜被判红的真因**，
+  >   跟"网格不闭合"毫无关系——两件都在 0.9 复活了，一行 Blender 都没动。
+  >
+  > **为什么这一层当时没量出来**：手上没有任何一个数能证伪它。
+  > lock 里记着 `size`，也记着每个部件的 `offset±half`，但**从来没有人把这两个数摆在一起对过账**——
+  > 一对账，20 件里 15 件对不上，最大差 176 cm。现在 `check_lock_reconciles` 就是干这个的。
+  > **教训（比上一条更深一层）：一个量如果在两个地方各存了一份，就必须有一道闸门逼它们对账；
+  > 没有对账的冗余数据不是冗余，是一个等着爆的雷。**
+- ⛔ **真家具差点白做**：碰撞盒不透明，网格缩在里面被整个盖住。**48 项自检全绿、渲染不报错**，
+  只有看图才发现"上了真家具还是一堆白盒子"。
+  而修法只能是丢进一个不画的 `group`——实测把 rgba 的 alpha 设成 0 会让 **`mj_ray` 直接跳过这个 geom**，
+  碰撞盒被悄悄挖空。是射线不变性自检当场抓到的。
+  > ⛔ **2026-08-08 追记：当时挑的组号 3 是错的，这是同一个坑的第二层。**
+  > 3 是 **MuJoCo Menagerie 给机器人碰撞网格用的**组号。消费方（sim-house-nav）
+  > 的激光测距要滤掉打在自己身上的射线，而 `mj_ray` 只能按 6 位分组掩码过滤、
+  > 没法按 body 子树过滤——所以它只好认「2/3 = 机器人自己」。
+  > apt1 的 31 个隐身盒占了 3，于是它会把沙发餐桌全当成自己的身体滤掉。
+  > **世界启动时的自检抓到了这次撞车并拒绝启动**（响亮失败，不是静默错读数）。
+  > 已改成 4（`make_house.HIDDEN_BOX_GROUP`），分组归属表写进了 `AGENTS.md`。
+  > **教训：一个数字如果同时被两个仓赋予了不同语义，迟早撞——要么别共用，要么把约定写下来。**
+- ⚠️ **我自己写的临时审计脚本两次给出错误结论**：第一次拿 `geom_rbound`（包围球）去比
+  box 半长，造出 24 个假阳性；第二次读 `m.mesh_vert` 时把 `<mesh scale>` 的语义搞错了。
+  **判据始终以 `check_scene.py` 为准**，别信当场写的一次性度量。
+- ⚠️ `_fit_EPS` 现在是 **0.88**（不是 0.9999）。这个余量看着大，但三部分都是实测逼出来的：
+  XML 里 `%g` 只写 6 位有效数字的截断、标定后的残差、带 yaw 的件按"旋转后 AABB"估外廓时的低估
+  （餐椅转 −90° 后实际横跨 25.8 cm、估的是 23.0 cm）。
+  > ⚠️ **2026-08-07：三条依据里只剩第一条成立，而且它是 µm 级的。** 第二条是上面那个双重施加，
+  > 第三条数学上不可能低估（`ex|cos|+ey|sin|` 是旋转 AABB 的上界）。`_FIT_EPS` 已改成 **0.99**，
+  > 定标办法是"设成 1.0 重新生成，量每张网格顶点的超出量"——实测最坏 +4.84 µm。
+- **撤下的两件**：条案（`modern_wooden_cabinet`）与床头柜（@elba `Tumb Astrid`）退回成盒子——
+  多部件残差叠加，余量收到 0.78 仍有一组探出。要复活得先在 Blender 里合成闭合网格再重拓。
+  > ✅ **2026-08-07 两件都已复活，Blender 一行没动**——判红的真因是双重施加重心（见上）。
+  > 条案还一口气用在了三处（客厅 / 餐厅 / 玄关），把那三个"长得一模一样的棕盒子"换掉了。
+- **RoboCasa 电器**走的是 `decor/robocasa.py`：只取视觉网格，不引入任何 joint/actuator/option。
+  验收判据是 **`nu=29 nq=36 nv=35` 与 house1 逐位相同**。
+- ⚠️ **临时图片拷贝版本/ 只放工作区根**（`2026-summer-career-projects/`）。
+  本轮一度在仓内也建了一份，41 张扁平文件、未 gitignore、以未跟踪状态挂着。已删，
+  并在 `.gitignore` 加了这一行防复发。
+
+### 待定问题（正本在 `/home/jeff/0001-Yanshi-Group/2070-偃师造物/2077-Yanshi-Robotics/待办事项.md`）
+
+⛔ 这里只留索引，**别抄第二份**。
+⚠️ 那份账本 2026-08-06 由三份合并而来，旧路径 `小活和工程债.md` 已不存在。
+
+- ~~撤下的条案与床头柜~~ ✅ **2026-08-07 已解决**（真因是双重施加重心，Blender 一行没动）
+- 餐椅逆光成黑剪影（等 Jeff 定换不换浅色）—— ⚠️ 条案换真网格后同样偏暗，可以一起看
+- RoboCasa 电器丢了铰接（门和抽屉打不开）
+- Infinigen 全屋升级备选
+- ⭐ **新增**：`docs/house4-设计草案.md`（62–63 层复式 + 室外泳池）已起草，未开工，
+  开工前有三件事要 Jeff 拍板，写在那份草案的第五节。
+
+### ⚠️ 2026-08-07 发现：工作区重组把 anima-zero 的 sim-house-nav 弄坏了
+
+`embodied/` 那层没了，本仓 2026-08-15 起住 `2077-Yanshi-Robotics/open-source-projects/alice-house/`，
+⭐ 2026-08-19 两轮重组后现址 `~/0001-Yanshi-Group/2080-Jeff-Liu-Lab/2081-Robotics/ROBOT-LEARNING-PROJECTS/alice-house/`
+（⭐ 那轮 `alice-project/` 整个取消——本仓是**公开场景资产库**，跟仿人机器人 Lilith 没关系，
+只是历史上被 "alice" 这个名字捆住；Lilith 那条线归 `SUB_PROJECTS/lilith-project/`），
+而 anima-zero 搬到了 `anima-project/anima-zero/`。
+但 `anima-zero/world/sim-house-nav/config.py:37-39` 是按「anima-zero 仓的**兄弟位置**」
+找本仓的（`dirname × 4 + "alice-house"`），现在算出 `anima-project/alice-house` —— **不存在**。
+
+→ :8112 那个世界起不来。修法两条（显式设 `HOUSENAV_ASSETS_ROOT`，或把两仓搬回兄弟位置），
+**要 Jeff 拍板**，不在本仓范围内。
+⚠️ 工作区根与全局 `~/.claude` 的目录地图都还写着 `embodied/`，已全面过时。
+
+### 2026-08-08 v0.10 重组：现在的目录长什么样
+
+仓根只剩 6 份 md/LICENSE + .gitignore
+build/    产物（入库交付物）；⛔ 里面的 ../ 层数按"仓根下恰好一层"算死了
+tools/    7 个入口脚本，一律 `python tools/<名字>.py`
+scenes/   manifest.py + furniture.py + apt1/ house1/ house2/
+robots/ policies/ decor/ textures/ docs/    原地未动
+
+**几条本机排查时用得上的**：
+
+- 跑任何脚本都从**仓根**跑：`~/miniforge3/envs/isaaclab/bin/python tools/check_scene.py`。
+- ⛔ 一条便宜的总闸门：`ls tools/ | grep -v '\.py$'` 必须为空 ——
+  所有"落点写错"的错误都会在 `tools/` 下长出一个目录。
+- ⚠️ `textures/house3/` 与 `h3_` 前缀**有意保留**（apt1 的资产命名空间），别顺手改。
+  ⛔ 尤其别为改名重跑 `make_view.py --nyc`：那会去联网抓 NYC Open Data，
+  2716 栋楼的坐标可能全变——那就不是改名，是换内容。
+- ⚠️ 每次 `git mv` 目录之前先清 `__pycache__`：`git mv` 底层是 `mv`，会把 untracked 的
+  缓存目录一起搬过去。
+- ⛔ **裸环境（没有 `decor/assets/` 字节）绝不重跑 `tools/make_house.py` 然后提交**：
+  `_decor_items()` 会静默跳过全部装饰，而 `check_scene` 对缺字节是"跳过"语义、照样全绿。
+  判据：`grep -c 'dm_' build/apt1-g1.xml` 必须非零（本机现在是 154）。
+
+### SO-101 workbench, 2026-10-20
+
+Use `scenes/so101_workbench/README.md` for the independent manipulation generator, catalogue and qualification commands. Preserve the pinned robot bytes/license. Flexible parameters are uncalibrated, not measured snack packaging. Public preview images live in `assets/so101/`; private NERV study/evidence remains in the parent ignored docs tree. No new robot task policy is included.

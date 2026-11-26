@@ -4,7 +4,7 @@
   "variant": "lekiwi_base",
   "body_name": "mobile-lekiwi",
   "arena": "city-sandbox-lekiwi.xml",
-  "source_config_sha256": "4e14cbbeadf88ea1a265bee1ea4c0e2838d5ca0cd9e875806572a8cab86a5820",
+  "source_config_sha256": "45b456999baf12b885c4b4452ed2af3e71cdea52924699202051743d4a29bd0b",
   "robot_upstream_sha256": "c2442cc7410f922d6cefed059b915d39c11801aacc5d564b7c56708e3775b18f",
   "spawn": {
     "pos": [
@@ -301,5 +301,31 @@
         0.3
       ]
     }
-  }
+  },
+  "helipads": [
+    {
+      "building_id": "b_s_tech",
+      "xy": [
+        0.88,
+        -2.52
+      ],
+      "id": "H1",
+      "label": "South Tech Rooftop Helipad H1",
+      "diameter_m": 0.56,
+      "deck_z_m": 0.96,
+      "pedestal_height_m": 0.04
+    },
+    {
+      "building_id": "b_n_lofts",
+      "xy": [
+        -1.22,
+        2.54
+      ],
+      "id": "H2",
+      "label": "North Lofts Rooftop Helipad H2",
+      "diameter_m": 0.56,
+      "deck_z_m": 0.76,
+      "pedestal_height_m": 0.04
+    }
+  ]
 }

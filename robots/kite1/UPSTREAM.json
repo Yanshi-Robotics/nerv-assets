@@ -1,0 +1,153 @@
+{
+  "schema_version": 1,
+  "robot": "kite1",
+  "origin": "First-party single-source CadQuery 2.8.0 parametric design (S6-Kite1 / 木鸢一号)",
+  "license": "MIT",
+  "source_metadata": {
+    "schema_version": "1.0.0",
+    "total_mass_kg": 0.2864,
+    "max_thrust_per_rotor_n": 2.206
+  },
+  "files": [
+    {
+      "path": "mujoco/kite1/meshes/kite1_avionics_dark.stl",
+      "bytes": 347884,
+      "sha256": "b0f4ded0ed90792d644f572729ac61216f5e3a3da9fcba5a28845f42eb13d16e"
+    },
+    {
+      "path": "mujoco/kite1/meshes/kite1_battery_bridge.stl",
+      "bytes": 407884,
+      "sha256": "9ef44d2465f29884ccf2c3a749b062a5a9374b291118968fae1ed3fa56a5e878"
+    },
+    {
+      "path": "mujoco/kite1/meshes/kite1_canopy.stl",
+      "bytes": 207484,
+      "sha256": "baed9315159656e66ba1bd9ca1b5e61ec6844933e602f37236bfbc3e920dfc2f"
+    },
+    {
+      "path": "mujoco/kite1/meshes/kite1_carrier_pcb.stl",
+      "bytes": 231684,
+      "sha256": "9c547b1ed204a70aa53cdf494c321f9d11def11fdaf32e948e2d3553ff7b0ee4"
+    },
+    {
+      "path": "mujoco/kite1/meshes/kite1_duct_quad.stl",
+      "bytes": 2841284,
+      "sha256": "405fb77312595abefa563f95d6acdd37282a71f811f5ef469644192f3ee8f673"
+    },
+    {
+      "path": "mujoco/kite1/meshes/kite1_heatsink.stl",
+      "bytes": 5484,
+      "sha256": "5603a50072ba5aaef40e370ba3c7249821433748a8bc7b1525bf76a32c5879d0"
+    },
+    {
+      "path": "mujoco/kite1/meshes/kite1_landing_pads.stl",
+      "bytes": 668484,
+      "sha256": "d705f8e45e0126d932fac9b7ccb9974a2989f7ecfa0dc9b530d3cb44c00a515b"
+    },
+    {
+      "path": "mujoco/kite1/meshes/kite1_motors.stl",
+      "bytes": 486484,
+      "sha256": "b11af714a1441c00df56482c2fe462af6ebd42b537c42349f87925e1621a55cb"
+    },
+    {
+      "path": "mujoco/kite1/meshes/kite1_nylon_standoffs.stl",
+      "bytes": 324884,
+      "sha256": "3bc6f75aaffeb489de9a16f309ab85d6c08632dbaa5100a9cdab33dd4e67316b"
+    },
+    {
+      "path": "mujoco/kite1/meshes/kite1_prop_ccw.stl",
+      "bytes": 315084,
+      "sha256": "1fc02ba5ffc4eb3d8891c3e79594ad137808670ddb52db1e053534a398b37d5d"
+    },
+    {
+      "path": "mujoco/kite1/meshes/kite1_prop_cw.stl",
+      "bytes": 315084,
+      "sha256": "ebce9462d15e968d37789093810b6e3a0a018cd6fe1843fc49bb89d0459a3f0b"
+    },
+    {
+      "path": "mujoco/kite1/meshes/kite1_radxa_pcb.stl",
+      "bytes": 59084,
+      "sha256": "3ebea4a4b940ea6218e788c390ceb0ee21cb6062ca92be0eff54b45ffa573491"
+    },
+    {
+      "path": "mujoco/kite1/meshes/kite1_top_plate.stl",
+      "bytes": 2833884,
+      "sha256": "3528e4b5e7d8961c5562a9818f7e5f3494ce8e7adf01e83f1027b2010007b50e"
+    },
+    {
+      "path": "mujoco/kite1/model.xml",
+      "bytes": 9564,
+      "sha256": "c534e1e4ca9fd5aaf2daa7c76a9b80ebc9f42cf5d48b1f7a9b6296cc9fa84029"
+    },
+    {
+      "path": "urdf/kite1.urdf",
+      "bytes": 5866,
+      "sha256": "de1bebfe754779d039edb134cf280c22a42629897f38a05be0ce256f845d9327"
+    },
+    {
+      "path": "urdf/meshes/kite1_avionics_dark.stl",
+      "bytes": 347884,
+      "sha256": "b0f4ded0ed90792d644f572729ac61216f5e3a3da9fcba5a28845f42eb13d16e"
+    },
+    {
+      "path": "urdf/meshes/kite1_battery_bridge.stl",
+      "bytes": 407884,
+      "sha256": "9ef44d2465f29884ccf2c3a749b062a5a9374b291118968fae1ed3fa56a5e878"
+    },
+    {
+      "path": "urdf/meshes/kite1_canopy.stl",
+      "bytes": 207484,
+      "sha256": "baed9315159656e66ba1bd9ca1b5e61ec6844933e602f37236bfbc3e920dfc2f"
+    },
+    {
+      "path": "urdf/meshes/kite1_carrier_pcb.stl",
+      "bytes": 231684,
+      "sha256": "9c547b1ed204a70aa53cdf494c321f9d11def11fdaf32e948e2d3553ff7b0ee4"
+    },
+    {
+      "path": "urdf/meshes/kite1_duct_quad.stl",
+      "bytes": 2841284,
+      "sha256": "405fb77312595abefa563f95d6acdd37282a71f811f5ef469644192f3ee8f673"
+    },
+    {
+      "path": "urdf/meshes/kite1_heatsink.stl",
+      "bytes": 5484,
+      "sha256": "5603a50072ba5aaef40e370ba3c7249821433748a8bc7b1525bf76a32c5879d0"
+    },
+    {
+      "path": "urdf/meshes/kite1_landing_pads.stl",
+      "bytes": 668484,
+      "sha256": "d705f8e45e0126d932fac9b7ccb9974a2989f7ecfa0dc9b530d3cb44c00a515b"
+    },
+    {
+      "path": "urdf/meshes/kite1_motors.stl",
+      "bytes": 486484,
+      "sha256": "b11af714a1441c00df56482c2fe462af6ebd42b537c42349f87925e1621a55cb"
+    },
+    {
+      "path": "urdf/meshes/kite1_nylon_standoffs.stl",
+      "bytes": 324884,
+      "sha256": "3bc6f75aaffeb489de9a16f309ab85d6c08632dbaa5100a9cdab33dd4e67316b"
+    },
+    {
+      "path": "urdf/meshes/kite1_prop_ccw.stl",
+      "bytes": 315084,
+      "sha256": "1fc02ba5ffc4eb3d8891c3e79594ad137808670ddb52db1e053534a398b37d5d"
+    },
+    {
+      "path": "urdf/meshes/kite1_prop_cw.stl",
+      "bytes": 315084,
+      "sha256": "ebce9462d15e968d37789093810b6e3a0a018cd6fe1843fc49bb89d0459a3f0b"
+    },
+    {
+      "path": "urdf/meshes/kite1_radxa_pcb.stl",
+      "bytes": 59084,
+      "sha256": "3ebea4a4b940ea6218e788c390ceb0ee21cb6062ca92be0eff54b45ffa573491"
+    },
+    {
+      "path": "urdf/meshes/kite1_top_plate.stl",
+      "bytes": 2833884,
+      "sha256": "3528e4b5e7d8961c5562a9818f7e5f3494ce8e7adf01e83f1027b2010007b50e"
+    }
+  ]
+}
