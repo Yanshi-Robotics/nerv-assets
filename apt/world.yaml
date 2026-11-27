@@ -17,6 +17,25 @@ highlights_zh:
   - 双层 24 个精细房间与中央公园高空窗景
   - 支持最多 4 台机器人共享同一物理时钟协同测试
   - 四时段光照预设与可交互家具检查
+controls_summary:
+  - id: move_prop
+    label: Live movable prop adjustment
+    label_zh: 实时调整可动小道具
+    description: Nudge or rotate passive movable props (kitchen can, fruit, book, dining chairs) in real time with collision rollback.
+    description_zh: 仿真内实时微调厨房易拉罐、水果、书本等可动小道具位姿，不触碰任何机器人且穿模自动回滚。
+    scope: live
+  - id: time
+    label: Four-phase daylight presets
+    label_zh: 四时段自然光照切换
+    description: Switch residential lighting between dawn, day, dusk, and night phases (single-node operator runtime).
+    description_zh: 支持晨光、白昼、黄昏、夜晚四时段室内外光照切换（单节点操作运行时）。
+    scope: live
+  - id: scene_test
+    label: Interactive fixtures & 3D Map Explore
+    label_zh: 家具交互测试与 3D 导览
+    description: Inspect 24 rooms in interactive 3D Map Explore and test articulated kitchen appliances and chairs.
+    description_zh: 支持 3D 地图漫游查看 24 个房间，并在单节点场景测试中操作厨房电器关节与可动家具。
+    scope: live
 assets_root: nerv-assets                               # the nerv-assets submodule = this repository
 explore: .cache/explore/apt/manifest.json
 supports:

@@ -3,20 +3,54 @@
   "kind": "sim",
   "engine": "mujoco",
   "label": "Virtual City Sandbox (6.0 m x 6.0 m, S2-LeKiwi Circuit + S6-Kite1 Rooftop Helipads)",
-  "label_zh": "虚拟城市沙盘（6m × 6m 智能城市场景）",
+  "label_zh": "虚拟城市沙盘（6m × 6m · 地面环路与屋顶停机坪）",
   "max_robots": 1,
   "cover": "/worlds/city-sandbox/cover.webp",
-  "description": "A 6.0 m x 6.0 m miniature smart-city circuit with two-way lanes, real road signs, dynamic traffic lights, switchable junction signage, LiDAR obstacles, and a live ROS 2 Jazzy bridge.",
-  "description_zh": "6.0 m × 6.0 m 城市自动驾驶微型沙盘，配备双向车道、标准交通标志、动态红绿灯、可切换路口指示牌、激光雷达障碍物与原生 ROS 2 Jazzy 仿真桥接。",
+  "description": "A 6.0 m x 6.0 m miniature smart-city arena combining a two-way autonomous-driving circuit (traffic lights, dynamic junction signs, construction bypass, LiDAR obstacles) with dual elevated rooftop helipads and 3D airspace colliders for Kite-1 indoor micro-drone flights over ROS 2 Jazzy.",
+  "description_zh": "6.0 m × 6.0 m 城市智能沙盘，融合地面双向自动驾驶环路（动态红绿灯、可切换路口指示牌、施工绕行与 360° 激光雷达）以及屋顶双停机坪与全三维空域碰撞体，同时支持 S2-LeKiwi 地面巡航与 S6-Kite1 微型无人机跨楼起降与 ROS 2 Jazzy 原生桥接。",
   "highlights": [
-    "Two-way urban circuit with intersections and crosswalks",
-    "Interactive traffic lights and dynamic junction sign controls",
-    "360-degree planar LiDAR and ROS 2 topic/odometry bridge"
+    "Two-way urban circuit with traffic lights, dynamic junction signs, and 360° planar LiDAR",
+    "Dual rooftop helipads (H1 0.96 m / H2 0.76 m) and solid 3D airspace colliders for Kite-1 drone flight",
+    "Live traffic light, road sign, and quadrotor Drone Aero physics toggles via ROS 2 Jazzy"
   ],
   "highlights_zh": [
-    "双向城市环路、十字路口与人行横道",
-    "支持实时切换红绿灯与路口方向路牌",
-    "360° 平面激光雷达与原生 ROS 2 话题桥接"
+    "双向城市环路、十字路口红绿灯、可切换方向路牌与 360° 激光雷达",
+    "双屋顶停机坪（H1 0.96 m / H2 0.76 m）与全三维建筑/树冠空域碰撞，支持 Kite-1 跨楼起降",
+    "工作台实时切换红绿灯、路口指示牌与无人机气动物理（风扰/地效/电机滞后）"
+  ],
+  "controls_summary": [
+    {
+      "id": "set_traffic_light",
+      "label": "Dynamic traffic light",
+      "label_zh": "动态交通信号灯",
+      "description": "Switch between automatic red/yellow/green cycle or force any signal color live.",
+      "description_zh": "实时切换红绿灯自动循环或强制指定红/黄/绿灯。",
+      "scope": "live"
+    },
+    {
+      "id": "set_junction_sign",
+      "label": "Junction directional sign",
+      "label_zh": "路口方向指示牌",
+      "description": "Flip the west T-junction regulatory road sign between straight-ahead and right-turn live.",
+      "description_zh": "实时切换西侧丁字路口的直行/右转蓝色指示牌。",
+      "scope": "live"
+    },
+    {
+      "id": "set_drone_aero",
+      "label": "Drone Aero physics (Kite-1)",
+      "label_zh": "无人机气动物理（Kite-1）",
+      "description": "Toggle aerodynamic drag, Cheeseman-Bennett ground effect, motor lag, crosswind gust, and battery sag.",
+      "description_zh": "实时开关空气阻力、屋顶地效、电机响应滞后、侧风阵风与电池压降。",
+      "scope": "live"
+    },
+    {
+      "id": "reset",
+      "label": "Scene & robot reset",
+      "label_zh": "一键复位",
+      "description": "Restore robot pose on its circuit start line or rooftop helipad and zero actuator targets.",
+      "description_zh": "将车辆或无人机恢复至道路起点或屋顶停机坪并清零控制指令。",
+      "scope": "live"
+    }
   ],
   "assets_root": "nerv-assets",
   "supports": {

@@ -26,17 +26,17 @@ the World Explore images show the separate Three.js browser guide.
 | Repository | Visibility | Role in the NERV Stack |
 | :--- | :--- | :--- |
 | [**`nerv`**](https://github.com/Yanshi-Robotics/nerv) | Public (Core) | Model-agnostic robot platform: Host, Brain Core, Runtime, World, MCP server, safety interlocks, and CLI |
-| **`nerv-assets`** *(this repo)* | Public | Procedural MuJoCo residential scenes (`apt`, `house`), SO-101 workbenches, and Unitree G1/Go2 robot bodies (no policy weights) |
+| **`nerv-assets`** *(this repo)* | Public | Procedural MuJoCo worlds (`apt`, `house`, `city-sandbox`, `tabletop-workbench`) and robot bodies (G1, Go2, SO-101, LeKiwi, Kite-1; no policy weights) |
 | [**`nerv-policies`**](https://github.com/Yanshi-Robotics/nerv-policies) | Public | Versioned locomotion ONNX policies, `contract.json` deployment contracts, and `release.yaml` actuator manifests |
 | **`nerv-harness`** | Private preview | Standalone multi-agent Swarm host for heterogeneous external AI models collaborating over NERV MCP |
 
-## SO-101 workbench
+## Tabletop workbench
 
-Three manipulation presets place an SO-101 at one edge of a table: one object into an open basket, three snacks into matching baskets, and five-disk Tower of Hanoi. Objects can be replaced from a catalogue, including a native 3D elastic packet and a flexible cloth sheet. The baskets have open collision cavities; each Hanoi disk has a real central hole.
+A single canonical `tabletop-workbench` world hosts multi-arm desktop manipulation (currently qualified with SO-101; extensible to Franka/UR/YAM via per-robot profiles in `config.json`). Operators can switch between four tabletop setups (`pick-place`, `sort-snacks`, `hanoi-five`, `empty`), three bench sizes (`compact`, `standard`, `large`), and five rigid or native MuJoCo compliant objects. Open baskets preserve true cavities; Hanoi disks use 24 convex sectors leaving a real central hole.
 
-![SO-101 sorting workbench](assets/so101/sort-snacks-overview.png)
+![Tabletop sorting workbench](assets/so101/sort-snacks-overview.png)
 
-[Workbench generation, object replacement and qualification](scenes/so101_workbench/README.md). These are physics environments with camera and joint control support. Autonomous task controllers, calibrated packaging materials and physical transfer are separate work. The SO-101 is pinned from Menagerie and retains its [Apache 2.0 license](robots/so101/LICENSE).
+[Workbench generation, object replacement and qualification](scenes/tabletop_workbench/README.md). These are physics environments with camera and joint control support. Autonomous task controllers, calibrated packaging materials and physical transfer are separate work. The SO-101 is pinned from Menagerie and retains its [Apache 2.0 license](robots/so101/LICENSE).
 
 ## Scenes
 

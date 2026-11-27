@@ -213,13 +213,13 @@ G1 是用 `import_from_menagerie.py` 导入的——**改上游模型走那个�
 
 本地工作副本里若有同目录 `CLAUDE.md`，请一并阅读——那是作者的内部开发笔记，有意不入库。
 
-## SO-101 manipulation workbench (2026-10-20)
+## Multi-arm tabletop workbench (2026-11-27; consolidated from SO-101 presets)
 
-- `scenes/so101_workbench/config.json` owns the desktop layouts, named start pose, runtime settings and qualification parameters; `objects.json` owns replaceable rigid/flex materials.
-- Run `tools/make_workbench.py --all` to regenerate MJCF, metadata, `so101-*/world.yaml` and English task guidance. Do not hand-edit those outputs. This independent manipulation generator does not use the residential manifest/layout pipeline.
-- `tools/check_workbench.py` checks asset hashes, settling and endpoint position reach, and optionally renders `assets/so101/`. Position reach is not a collision-free path, grasp or task demonstration.
+- `scenes/tabletop_workbench/config.json` (`schema_version: 2`) owns per-robot profiles (`robots.<body_name>`), bench sizes (`compact`/`standard`/`large`), tabletop presets (`pick-place`, `sort-snacks`, `hanoi-five`, `empty`), runtime settings, and qualification parameters; `objects.json` owns replaceable rigid/flex materials.
+- Run `tools/make_workbench.py --all` to regenerate `build/tabletop-workbench-so101.{xml,json}`, `tabletop-workbench/world.yaml`, and `tabletop-workbench/guidance.md`. Do not hand-edit those outputs. The three legacy single-preset directories (`so101-pick-place`, `so101-sort-snacks`, `so101-hanoi-five`) are retired.
+- `tools/check_workbench.py` checks robot upstream SHA-256 hashes, prebuilt default arena, and dynamically builds & qualifies all 4 presets and 3 bench sizes (settling and endpoint position reach). Position reach is not a collision-free path, grasp, or task demonstration.
 - `robots/so101/` is pinned unmodified Menagerie content, with Apache 2.0 license and `UPSTREAM.json`. Change the generated copy rather than vendored bytes.
-- `scenes/so101_workbench/evaluate.py` is offline/operator measurement. Never insert its object coordinates or scores into agent observations. No manipulation policy is shipped here.
+- `scenes/tabletop_workbench/evaluate.py` is offline/operator measurement. Never insert its object coordinates or scores into agent observations. No manipulation policy is shipped here.
 
 ## 补充工作约定与本机说明（原 CLAUDE.md 并入，2026-11-22）
 
@@ -393,4 +393,4 @@ robots/ policies/ decor/ textures/ docs/    原地未动
 
 ### SO-101 workbench, 2026-10-20
 
-Use `scenes/so101_workbench/README.md` for the independent manipulation generator, catalogue and qualification commands. Preserve the pinned robot bytes/license. Flexible parameters are uncalibrated, not measured snack packaging. Public preview images live in `assets/so101/`; private NERV study/evidence remains in the parent ignored docs tree. No new robot task policy is included.
+Use `scenes/tabletop_workbench/README.md` for the independent manipulation generator, catalogue and qualification commands. Preserve the pinned robot bytes/license. Flexible parameters are uncalibrated, not measured snack packaging. Public preview images live in `assets/so101/`; private NERV study/evidence remains in the parent ignored docs tree. No new robot task policy is included.

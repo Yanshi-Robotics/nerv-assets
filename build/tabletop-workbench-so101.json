@@ -1,13 +1,19 @@
 {
-  "schema_version": 1,
+  "schema_version": 2,
+  "robot": "arm-lerobot-so101",
   "preset": "pick-place",
-  "label": "Single snack into basket",
-  "source_config_sha256": "66f406d56dbf142a7e63acb400525574f2a09a494b09c77112a3f94c60128687",
+  "table_size": "compact",
+  "label": "Single item & basket",
+  "source_config_sha256": "01197f071f4784fc51a97e127d37d132ee7425cf2e98eadde4ae2044d5ebe004",
   "source_catalog_sha256": "32a8c93241a1f281b9b3626dd338472f5717b36764fecab3de9e153d108ab243",
   "surface_z": 0.7,
   "objects": [
     {
       "id": "snack",
+      "title": "Target object",
+      "title_locales": {
+        "zh": "\u76ee\u6807\u7269\u54c1"
+      },
       "type": "soft_snack",
       "xy": [
         0.2,
@@ -70,5 +76,21 @@
     "wrist_roll": 0,
     "gripper": 0.5
   },
-  "arena": "so101-pick-place.xml"
+  "scene_controls": {
+    "prop_bounds": {
+      "x_m": [
+        0.1,
+        0.51
+      ],
+      "y_m": [
+        -0.23,
+        0.23
+      ],
+      "min_spacing_m": 0.06
+    },
+    "scatterable_props": [
+      "snack"
+    ]
+  },
+  "arena": "tabletop-workbench-so101.xml"
 }

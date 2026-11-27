@@ -15,6 +15,25 @@ highlights_zh:
   - 三层独栋住宅、封闭庭院草坪与下沉式泳池
   - 支持最多 4 台机器人跨室内外共享物理协同
   - 连续可通行室内外动线与四时段光照预设
+controls_summary:
+  - id: time
+    label: Four-phase daylight presets
+    label_zh: 四时段自然光照切换
+    description: Switch estate lighting between dawn, day, dusk, and night phases (single-node operator runtime).
+    description_zh: 支持晨光、白昼、黄昏、夜晚四时段宅地光照切换（单节点操作运行时）。
+    scope: live
+  - id: explore
+    label: Interactive 3D Map Explore
+    label_zh: 3D 宅地地图漫游
+    description: Preview all three floors, enclosed lawn courtyard, and sunken pool from the Worlds gallery.
+    description_zh: 可在地图库与详情页打开 3D 地图预览三层建筑、封闭草坪庭院与下沉式泳池。
+    scope: live
+  - id: shared_multi
+    label: Shared multi-robot physics (up to 4)
+    label_zh: 多机器人共享物理（最多 4 台）
+    description: Spawn up to 4 robots on one shared physics clock across indoor and outdoor estate routes.
+    description_zh: 最多 4 台机器人共享同一物理时钟，在室内外连续路径中协同导航。
+    scope: live
 assets_root: nerv-assets
 explore: .cache/explore/house/manifest.json
 supports:

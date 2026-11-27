@@ -1,4 +1,4 @@
-"""Qualify generated SO-101 scenes without a controller, model API or hardware.
+"""Qualify generated tabletop workbench scenes without a controller, model API or hardware.
 
 Run from any directory. Rendering uses the caller's MuJoCo GL environment. The
 reach probe checks endpoint position only, never a collision-free motion or grasp.
@@ -11,14 +11,15 @@ import hashlib
 import json
 from pathlib import Path
 import sys
+import tempfile
 
 import mujoco
 import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from scenes.so101_workbench.evaluate import evaluate  # noqa: E402
-from scenes.so101_workbench.generate import CONFIG, CATALOG, read_configuration  # noqa: E402
+from scenes.tabletop_workbench.evaluate import evaluate  # noqa: E402
+from scenes.tabletop_workbench.generate import CONFIG, CATALOG, build, read_configuration  # noqa: E402
 
 
 def start_pose(model, data, metadata):
@@ -61,9 +62,8 @@ def position_reach(model, metadata, target, cfg):
     return best
 
 
-def qualify(preset, cfg, render_dir=None):
-    arena = ROOT / "build" / f"so101-{preset}.xml"
-    meta = json.loads(arena.with_suffix(".json").read_text())
+def qualify_arena(arena: Path, cfg, render_dir=None, tag=None):
+    meta = json.loads(arena.with_suffix(".json").read_text(encoding="utf-8"))
     for key, path in [("source_config_sha256", CONFIG), ("source_catalog_sha256", CATALOG)]:
         assert meta[key] == hashlib.sha256(path.read_bytes()).hexdigest(), f"stale build: {arena}"
     model = mujoco.MjModel.from_xml_path(str(arena))
@@ -72,9 +72,9 @@ def qualify(preset, cfg, render_dir=None):
     for _ in range(round(cfg["validation"]["settle_s"] / model.opt.timestep)):
         mujoco.mj_step(model, data)
     warnings = sum(w.number for w in data.warning)
-    assert not warnings and np.isfinite(data.qpos).all(), f"unstable physics: {preset}"
+    assert not warnings and np.isfinite(data.qpos).all(), f"unstable physics: {meta['preset']}"
     score = evaluate(model, data, meta)
-    assert not score["success"], f"initial scene is already completed: {preset}"
+    assert not score["success"], f"initial scene is already completed: {meta['preset']}"
     targets = [
         (o["id"], [*o["xy"], meta["surface_z"] + o["size_m"][2] / 2]) for o in meta["objects"]
     ]
@@ -97,14 +97,17 @@ def qualify(preset, cfg, render_dir=None):
         from PIL import Image
 
         render_dir.mkdir(parents=True, exist_ok=True)
+        prefix = tag or meta["preset"]
         with mujoco.Renderer(
             model, cfg["runtime"]["render_height"], cfg["runtime"]["render_width"]
         ) as r:
             for camera in ("overview", "top", "wrist"):
                 r.update_scene(data, camera=camera)
-                Image.fromarray(r.render()).save(render_dir / f"{preset}-{camera}.png")
+                Image.fromarray(r.render()).save(render_dir / f"{prefix}-{camera}.png")
     return {
-        "preset": preset,
+        "robot": meta["robot"],
+        "preset": meta["preset"],
+        "table_size": meta["table_size"],
         "physics_warning_count": int(warnings),
         "sim_time_s": data.time,
         "actuators": model.nu,
@@ -121,20 +124,50 @@ def main():
     parser.add_argument("--report", type=Path)
     args = parser.parse_args()
     cfg, _ = read_configuration()
-    lock = json.loads((ROOT / "robots/so101/UPSTREAM.json").read_text())
-    for item in lock["files"]:
-        assert (
-            hashlib.sha256((ROOT / "robots/so101" / item["path"]).read_bytes()).hexdigest()
-            == item["sha256"]
-        )
+    robot_locks = {}
+    for body_name, robot_spec in cfg["robots"].items():
+        lock_rel = robot_spec.get("upstream_lock")
+        if lock_rel:
+            lock_path = ROOT / lock_rel
+            lock = json.loads(lock_path.read_text(encoding="utf-8"))
+            robot_dir = lock_path.parent
+            for item in lock["files"]:
+                assert (
+                    hashlib.sha256((robot_dir / item["path"]).read_bytes()).hexdigest()
+                    == item["sha256"]
+                )
+            robot_locks[body_name] = lock["commit"]
+
+    scenes = []
+    # 1. Verify prebuilt default arenas committed in build/
+    for body_name, robot_spec in cfg["robots"].items():
+        default_arena = ROOT / robot_spec["arena_build"]
+        assert default_arena.is_file(), f"missing prebuilt arena: {default_arena}"
+        scenes.append(qualify_arena(default_arena, cfg))
+
+    # 2. Dynamically build and qualify every preset and every bench size
+    with tempfile.TemporaryDirectory(prefix="nerv-workbench-check-") as tmp:
+        tmp_dir = Path(tmp)
+        for body_name in cfg["robots"]:
+            for preset in cfg["presets"]:
+                arena = tmp_dir / f"{body_name}-{preset}.xml"
+                build(preset, arena, body=body_name)
+                scenes.append(qualify_arena(arena, cfg, render_dir=args.render_dir, tag=preset))
+            for size_key in cfg["table_sizes"]:
+                if size_key == cfg["robots"][body_name].get("default_table_size"):
+                    continue
+                arena = tmp_dir / f"{body_name}-size-{size_key}.xml"
+                build(cfg["default_preset"], arena, body=body_name, table_size=size_key)
+                scenes.append(qualify_arena(arena, cfg))
+
     report = {
         "mujoco_version": mujoco.__version__,
-        "robot_source_commit": lock["commit"],
-        "scenes": [qualify(preset, cfg, args.render_dir) for preset in cfg["presets"]],
+        "robot_source_commits": robot_locks,
+        "scenes": scenes,
     }
     if args.report:
         args.report.parent.mkdir(parents=True, exist_ok=True)
-        args.report.write_text(json.dumps(report, indent=2) + "\n")
+        args.report.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     print(json.dumps(report, indent=2))
 
 

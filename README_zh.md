@@ -25,17 +25,17 @@ World Explore 配图则来自独立的 Three.js 浏览器导览。
 | 仓库 | 可见性 | 在 NERV 体系中的职责 |
 | :--- | :--- | :--- |
 | [**`nerv`**](https://github.com/Yanshi-Robotics/nerv) | 公开（核心仓） | 模型无关的机器人平台底座：Host、Brain Core、Runtime、World、MCP 服务端、安全联锁与 CLI |
-| **`nerv-assets`**（本仓库） | 公开 | 程序化 MuJoCo 住宅场景（`apt`、`house`）、SO-101 机械臂工作台与 Unitree G1/Go2 机身资产（无策略权重） |
+| **`nerv-assets`**（本仓库） | 公开 | 程序化 MuJoCo 世界（`apt`、`house`、`city-sandbox`、`tabletop-workbench`）与机器人机身资产（G1、Go2、SO-101、LeKiwi、Kite-1；无策略权重） |
 | [**`nerv-policies`**](https://github.com/Yanshi-Robotics/nerv-policies) | 公开 | 版本化运动 ONNX 策略权重、`contract.json` 部署契约与 `release.yaml` 执行器清单 |
 | **`nerv-harness`** | 私有预览 | 面向多厂商异构模型通过 NERV MCP 安全协作的独立多 Agent Swarm 宿主 |
 
-## SO-101 桌面操作
+## 桌面操作台（`tabletop-workbench`）
 
-三套操作预设均将 SO-101 安装在桌子一侧：单物入筐、三类零食分筐，以及五层汉诺塔。物品通过目录替换，支持三维弹性柔性体和布片。筐由底板和四面侧壁构成，顶部开放；汉诺塔圆盘的碰撞体保留真实中心孔。
+单一规范地图 `tabletop-workbench` 统一承载桌面级机械臂操作实验（当前已验收 SO-101，并在 `config.json` 中按机器人独立声明参数以扩展 Franka/UR/YAM 等机械臂）。支持一键切换四种桌面布置（单物入篮、三物分类分拣、五层汉诺塔、空桌面）、三档桌台尺寸（紧凑/标准/大型）与五种刚体/原生 MuJoCo 柔性物品。收纳篮为顶部开放的真实腔体，汉诺塔圆盘由 24 块凸扇区拼接保留真实中心孔。
 
-![SO-101 三类零食分筐场景](assets/so101/sort-snacks-overview.png)
+![桌面三类零食分拣场景](assets/so101/sort-snacks-overview.png)
 
-[场景生成、物品替换与验证说明](scenes/so101_workbench/README.md)。当前提供物理环境、相机与关节控制接口；自主完成任务的控制器、包装材料标定和实机迁移仍需分别研发与验证。SO-101 来自固定版本的 Menagerie，保留其 [Apache 2.0 许可](robots/so101/LICENSE)。
+[场景生成、物品替换与验证说明](scenes/tabletop_workbench/README.md)。当前提供物理环境、相机与关节控制接口；自主完成任务的控制器、包装材料标定和实机迁移仍需分别研发与验证。SO-101 来自固定版本的 Menagerie，保留其 [Apache 2.0 许可](robots/so101/LICENSE)。
 
 ## 场景
 

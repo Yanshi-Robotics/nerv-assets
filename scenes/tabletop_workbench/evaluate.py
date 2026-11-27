@@ -80,6 +80,13 @@ def evaluate(model, data, metadata):
     margin = metadata["validation"]["inside_margin_m"]
     if "hanoi" in metadata:
         return evaluate_hanoi(model, data, metadata)
+    if not metadata.get("objects"):
+        return {
+            "kind": "empty",
+            "objects": [],
+            "success": False,
+            "evidence": "simulator_state_for_operator_only",
+        }
     baskets = {b["id"]: b for b in metadata["baskets"]}
     results = []
     for obj in metadata["objects"]:

@@ -1,0 +1,517 @@
+{
+  "name": "tabletop-workbench",
+  "kind": "sim",
+  "engine": "mujoco",
+  "label": "Tabletop Workbench",
+  "label_zh": "桌面操作台",
+  "single_node": true,
+  "max_robots": 1,
+  "cover": "/worlds/tabletop-workbench/cover.webp",
+  "description": "Configurable multi-arm tabletop manipulation arena with switchable task setups (single pick-and-place, three-item semantic sorting, five-disk Tower of Hanoi, empty bench), swappable rigid and compliant props, adjustable bench sizes, and live in-simulation prop repositioning.",
+  "description_zh": "面向多款机械臂的统一桌面操作实验台，单场景内置四种桌面布置（单物品抓取、三物品分类分拣、五层汉诺塔、空桌面）、五种可替换刚体/柔性物品、三档桌台尺寸，并支持仿真内免重启实时微调与随机摆放小物品。",
+  "highlights": [
+    "Four switchable tabletop setups (pick-place, three-item sorting, five-disk Hanoi, empty bench)",
+    "Five swappable rigid and native MuJoCo compliant props plus three bench footprints",
+    "Live in-simulation prop pose adjustment and collision-checked randomization without restart",
+    "Multi-arm ready per-robot mount and workspace profiles (SO-101 qualified; extensible to Franka/UR/YAM)"
+  ],
+  "highlights_zh": [
+    "单地图内置四种桌面布置（单物抓取、三物分拣、五层汉诺塔、空桌面）一键切换",
+    "五种刚体与原生 MuJoCo 柔性物品按槽位替换，支持紧凑/标准/大型三档桌台尺寸",
+    "仿真运行中免重启实时微调小物品位姿、一键防穿模随机摆放与物理复位",
+    "按机械臂独立声明安装与工作区参数（已验收 SO-101，预留 Franka/UR/YAM 扩展口）"
+  ],
+  "controls_summary": [
+    {
+      "id": "move_prop",
+      "label": "Live prop pose adjustment",
+      "label_zh": "实时微调小物品位姿",
+      "description": "Shift or rotate any movable rigid or flexible tabletop item in real time with collision rollback.",
+      "description_zh": "免重启平移、抬升或旋转任意刚体/柔性小物品，穿模自动回滚保护。",
+      "scope": "live"
+    },
+    {
+      "id": "randomize_props",
+      "label": "Randomize tabletop items",
+      "label_zh": "一键随机微调物品位置",
+      "description": "Scatter pick-and-place / sorting objects within safe bench bounds for generalization trials.",
+      "description_zh": "在桌台安全边界内防碰撞随机散落抓取/分拣物品，便于泛化测试。",
+      "scope": "live"
+    },
+    {
+      "id": "rebuild_layout",
+      "label": "Switch setup, items & bench size",
+      "label_zh": "切换布置、物品种类与桌台尺寸",
+      "description": "Swap between pick-place, sorting, Hanoi, and empty bench, replace slot materials, or resize the bench.",
+      "description_zh": "在线切换桌面布置、替换刚体/柔性测试物品或调整实验台尺寸并安全重建。",
+      "scope": "rebuild"
+    },
+    {
+      "id": "reset",
+      "label": "Deterministic physics reset",
+      "label_zh": "一键物理复位",
+      "description": "Restore robot joints and all tabletop items to their exact starting poses.",
+      "description_zh": "将机械臂与全部桌面小物品瞬间恢复至初始状态。",
+      "scope": "live"
+    }
+  ],
+  "assets_root": "nerv-assets",
+  "supports": {
+    "arm-lerobot-so101": "build/tabletop-workbench-so101.xml"
+  },
+  "spawn": {
+    "initial_joints": {
+      "shoulder_pan": 0,
+      "shoulder_lift": -1.2,
+      "elbow_flex": 0.6,
+      "wrist_flex": 1.5,
+      "wrist_roll": 0,
+      "gripper": 0.5
+    },
+    "by_body": {
+      "arm-lerobot-so101": {
+        "initial_joints": {
+          "shoulder_pan": 0,
+          "shoulder_lift": -1.2,
+          "elbow_flex": 0.6,
+          "wrist_flex": 1.5,
+          "wrist_roll": 0,
+          "gripper": 0.5
+        }
+      }
+    }
+  },
+  "ambient": [],
+  "configuration": {
+    "schema": {
+      "type": "object",
+      "properties": {
+        "preset": {
+          "type": "string",
+          "title": "Tabletop setup",
+          "title_locales": {
+            "zh": "桌面布置"
+          },
+          "default": "pick-place",
+          "oneOf": [
+            {
+              "const": "pick-place",
+              "title": "Single item & basket",
+              "title_locales": {
+                "zh": "单物品抓取入篮"
+              },
+              "description": "One swappable rigid or compliant target object paired with an open drop basket.",
+              "description_locales": {
+                "zh": "单个可替换刚体或柔性目标物与一只敞口收纳篮，适合基础抓放与柔性体操控测试。"
+              },
+              "preview_image": "/worlds/tabletop-workbench/preset-pick-place.webp"
+            },
+            {
+              "const": "sort-snacks",
+              "title": "Three-item semantic sorting",
+              "title_locales": {
+                "zh": "三物品分类分拣"
+              },
+              "description": "Three independently configurable object slots matched to green, orange, and blue sorting baskets.",
+              "description_locales": {
+                "zh": "三组可独立替换的物品槽位与绿、橙、蓝对应分拣篮，适合多目标语义识别与连续分拣。"
+              },
+              "preview_image": "/worlds/tabletop-workbench/preset-sort-snacks.webp"
+            },
+            {
+              "const": "hanoi-five",
+              "title": "Five-disk Tower of Hanoi",
+              "title_locales": {
+                "zh": "五层汉诺塔"
+              },
+              "description": "Three pegs and five color-coded annular disks with true central holes for long-horizon stacking.",
+              "description_locales": {
+                "zh": "三根立柱与五层带真实中孔的分色圆盘，适合长程规划与精细套柱堆叠。"
+              },
+              "preview_image": "/worlds/tabletop-workbench/preset-hanoi-five.webp"
+            },
+            {
+              "const": "empty",
+              "title": "Empty bench",
+              "title_locales": {
+                "zh": "空桌面"
+              },
+              "description": "Clean bare workbench with no tabletop props for teleoperation, joint checks, and calibration.",
+              "description_locales": {
+                "zh": "无额外物品的洁净实验台面，适合裸机遥操、关节限位与视角调试。"
+              },
+              "preview_image": "/worlds/tabletop-workbench/preset-empty.webp"
+            }
+          ],
+          "category": "layout",
+          "apply": "rebuild"
+        },
+        "snack": {
+          "type": "string",
+          "title": "Target object",
+          "title_locales": {
+            "zh": "目标物品"
+          },
+          "default": "soft_snack",
+          "oneOf": [
+            {
+              "const": "soft_snack",
+              "title": "Green compliant snack packet",
+              "title_locales": {
+                "zh": "绿色柔性零食包"
+              },
+              "description_locales": {
+                "zh": "[0.05, 0.036, 0.018] m · 0.025 kg. 柔性参数未经实物标定，不代表真实物品的精确数字孪生。"
+              },
+              "description": "flex_volume · [0.05, 0.036, 0.018] m · 0.025 kg. Uncalibrated compliant volume; not a sealed wrapper, granular filling or measured snack model."
+            },
+            {
+              "const": "cloth",
+              "title": "Flexible cloth square",
+              "title_locales": {
+                "zh": "柔性布片"
+              },
+              "description_locales": {
+                "zh": "[0.065, 0.055, 0.001] m · 0.012 kg. 柔性参数未经实物标定，不代表真实物品的精确数字孪生。"
+              },
+              "description": "flex_sheet · [0.065, 0.055, 0.001] m · 0.012 kg. Uncalibrated two-dimensional elastic sheet; not a calibrated fabric."
+            },
+            {
+              "const": "cookie_box",
+              "title": "Orange cookie carton",
+              "title_locales": {
+                "zh": "橙色饼干盒"
+              },
+              "description_locales": {
+                "zh": "[0.044, 0.03, 0.024] m · 0.03 kg. 采用刚体碰撞近似。"
+              },
+              "description": "box · [0.044, 0.03, 0.024] m · 0.03 kg. Rigid collision approximation."
+            },
+            {
+              "const": "drink_can",
+              "title": "Blue drink can",
+              "title_locales": {
+                "zh": "蓝色饮料罐"
+              },
+              "description_locales": {
+                "zh": "[0.028, 0.028, 0.04] m · 0.035 kg. 采用刚体碰撞近似。"
+              },
+              "description": "cylinder · [0.028, 0.028, 0.04] m · 0.035 kg. Rigid collision approximation."
+            },
+            {
+              "const": "snack_rigid",
+              "title": "Rigid snack baseline",
+              "title_locales": {
+                "zh": "刚体零食对照块"
+              },
+              "description_locales": {
+                "zh": "[0.05, 0.036, 0.018] m · 0.025 kg. 采用刚体碰撞近似。"
+              },
+              "description": "box · [0.05, 0.036, 0.018] m · 0.025 kg. Rigid collision approximation."
+            }
+          ],
+          "category": "objects",
+          "apply": "rebuild",
+          "x-when": {
+            "preset": "pick-place"
+          }
+        },
+        "chips": {
+          "type": "string",
+          "title": "Chips slot",
+          "title_locales": {
+            "zh": "薯片槽位"
+          },
+          "default": "soft_snack",
+          "oneOf": [
+            {
+              "const": "soft_snack",
+              "title": "Green compliant snack packet",
+              "title_locales": {
+                "zh": "绿色柔性零食包"
+              },
+              "description_locales": {
+                "zh": "[0.05, 0.036, 0.018] m · 0.025 kg. 柔性参数未经实物标定，不代表真实物品的精确数字孪生。"
+              },
+              "description": "flex_volume · [0.05, 0.036, 0.018] m · 0.025 kg. Uncalibrated compliant volume; not a sealed wrapper, granular filling or measured snack model."
+            },
+            {
+              "const": "cloth",
+              "title": "Flexible cloth square",
+              "title_locales": {
+                "zh": "柔性布片"
+              },
+              "description_locales": {
+                "zh": "[0.065, 0.055, 0.001] m · 0.012 kg. 柔性参数未经实物标定，不代表真实物品的精确数字孪生。"
+              },
+              "description": "flex_sheet · [0.065, 0.055, 0.001] m · 0.012 kg. Uncalibrated two-dimensional elastic sheet; not a calibrated fabric."
+            },
+            {
+              "const": "cookie_box",
+              "title": "Orange cookie carton",
+              "title_locales": {
+                "zh": "橙色饼干盒"
+              },
+              "description_locales": {
+                "zh": "[0.044, 0.03, 0.024] m · 0.03 kg. 采用刚体碰撞近似。"
+              },
+              "description": "box · [0.044, 0.03, 0.024] m · 0.03 kg. Rigid collision approximation."
+            },
+            {
+              "const": "drink_can",
+              "title": "Blue drink can",
+              "title_locales": {
+                "zh": "蓝色饮料罐"
+              },
+              "description_locales": {
+                "zh": "[0.028, 0.028, 0.04] m · 0.035 kg. 采用刚体碰撞近似。"
+              },
+              "description": "cylinder · [0.028, 0.028, 0.04] m · 0.035 kg. Rigid collision approximation."
+            },
+            {
+              "const": "snack_rigid",
+              "title": "Rigid snack baseline",
+              "title_locales": {
+                "zh": "刚体零食对照块"
+              },
+              "description_locales": {
+                "zh": "[0.05, 0.036, 0.018] m · 0.025 kg. 采用刚体碰撞近似。"
+              },
+              "description": "box · [0.05, 0.036, 0.018] m · 0.025 kg. Rigid collision approximation."
+            }
+          ],
+          "category": "objects",
+          "apply": "rebuild",
+          "x-when": {
+            "preset": "sort-snacks"
+          }
+        },
+        "cookies": {
+          "type": "string",
+          "title": "Cookies slot",
+          "title_locales": {
+            "zh": "饼干槽位"
+          },
+          "default": "cookie_box",
+          "oneOf": [
+            {
+              "const": "soft_snack",
+              "title": "Green compliant snack packet",
+              "title_locales": {
+                "zh": "绿色柔性零食包"
+              },
+              "description_locales": {
+                "zh": "[0.05, 0.036, 0.018] m · 0.025 kg. 柔性参数未经实物标定，不代表真实物品的精确数字孪生。"
+              },
+              "description": "flex_volume · [0.05, 0.036, 0.018] m · 0.025 kg. Uncalibrated compliant volume; not a sealed wrapper, granular filling or measured snack model."
+            },
+            {
+              "const": "cloth",
+              "title": "Flexible cloth square",
+              "title_locales": {
+                "zh": "柔性布片"
+              },
+              "description_locales": {
+                "zh": "[0.065, 0.055, 0.001] m · 0.012 kg. 柔性参数未经实物标定，不代表真实物品的精确数字孪生。"
+              },
+              "description": "flex_sheet · [0.065, 0.055, 0.001] m · 0.012 kg. Uncalibrated two-dimensional elastic sheet; not a calibrated fabric."
+            },
+            {
+              "const": "cookie_box",
+              "title": "Orange cookie carton",
+              "title_locales": {
+                "zh": "橙色饼干盒"
+              },
+              "description_locales": {
+                "zh": "[0.044, 0.03, 0.024] m · 0.03 kg. 采用刚体碰撞近似。"
+              },
+              "description": "box · [0.044, 0.03, 0.024] m · 0.03 kg. Rigid collision approximation."
+            },
+            {
+              "const": "drink_can",
+              "title": "Blue drink can",
+              "title_locales": {
+                "zh": "蓝色饮料罐"
+              },
+              "description_locales": {
+                "zh": "[0.028, 0.028, 0.04] m · 0.035 kg. 采用刚体碰撞近似。"
+              },
+              "description": "cylinder · [0.028, 0.028, 0.04] m · 0.035 kg. Rigid collision approximation."
+            },
+            {
+              "const": "snack_rigid",
+              "title": "Rigid snack baseline",
+              "title_locales": {
+                "zh": "刚体零食对照块"
+              },
+              "description_locales": {
+                "zh": "[0.05, 0.036, 0.018] m · 0.025 kg. 采用刚体碰撞近似。"
+              },
+              "description": "box · [0.05, 0.036, 0.018] m · 0.025 kg. Rigid collision approximation."
+            }
+          ],
+          "category": "objects",
+          "apply": "rebuild",
+          "x-when": {
+            "preset": "sort-snacks"
+          }
+        },
+        "drink": {
+          "type": "string",
+          "title": "Drink slot",
+          "title_locales": {
+            "zh": "饮料槽位"
+          },
+          "default": "drink_can",
+          "oneOf": [
+            {
+              "const": "soft_snack",
+              "title": "Green compliant snack packet",
+              "title_locales": {
+                "zh": "绿色柔性零食包"
+              },
+              "description_locales": {
+                "zh": "[0.05, 0.036, 0.018] m · 0.025 kg. 柔性参数未经实物标定，不代表真实物品的精确数字孪生。"
+              },
+              "description": "flex_volume · [0.05, 0.036, 0.018] m · 0.025 kg. Uncalibrated compliant volume; not a sealed wrapper, granular filling or measured snack model."
+            },
+            {
+              "const": "cloth",
+              "title": "Flexible cloth square",
+              "title_locales": {
+                "zh": "柔性布片"
+              },
+              "description_locales": {
+                "zh": "[0.065, 0.055, 0.001] m · 0.012 kg. 柔性参数未经实物标定，不代表真实物品的精确数字孪生。"
+              },
+              "description": "flex_sheet · [0.065, 0.055, 0.001] m · 0.012 kg. Uncalibrated two-dimensional elastic sheet; not a calibrated fabric."
+            },
+            {
+              "const": "cookie_box",
+              "title": "Orange cookie carton",
+              "title_locales": {
+                "zh": "橙色饼干盒"
+              },
+              "description_locales": {
+                "zh": "[0.044, 0.03, 0.024] m · 0.03 kg. 采用刚体碰撞近似。"
+              },
+              "description": "box · [0.044, 0.03, 0.024] m · 0.03 kg. Rigid collision approximation."
+            },
+            {
+              "const": "drink_can",
+              "title": "Blue drink can",
+              "title_locales": {
+                "zh": "蓝色饮料罐"
+              },
+              "description_locales": {
+                "zh": "[0.028, 0.028, 0.04] m · 0.035 kg. 采用刚体碰撞近似。"
+              },
+              "description": "cylinder · [0.028, 0.028, 0.04] m · 0.035 kg. Rigid collision approximation."
+            },
+            {
+              "const": "snack_rigid",
+              "title": "Rigid snack baseline",
+              "title_locales": {
+                "zh": "刚体零食对照块"
+              },
+              "description_locales": {
+                "zh": "[0.05, 0.036, 0.018] m · 0.025 kg. 采用刚体碰撞近似。"
+              },
+              "description": "box · [0.05, 0.036, 0.018] m · 0.025 kg. Rigid collision approximation."
+            }
+          ],
+          "category": "objects",
+          "apply": "rebuild",
+          "x-when": {
+            "preset": "sort-snacks"
+          }
+        },
+        "table_size": {
+          "type": "string",
+          "title": "Bench size",
+          "title_locales": {
+            "zh": "桌台尺寸"
+          },
+          "default": "compact",
+          "oneOf": [
+            {
+              "const": "compact",
+              "title": "Compact bench (0.66 × 0.58 m)",
+              "title_locales": {
+                "zh": "紧凑桌台（0.66 × 0.58 m）"
+              },
+              "description": "Default desktop footprint tuned for compact 6-DoF arms such as SO-101.",
+              "description_locales": {
+                "zh": "标准紧凑型桌台，默认适配 SO-101 等桌面级 6 自由度机械臂。"
+              }
+            },
+            {
+              "const": "standard",
+              "title": "Standard lab bench (0.95 × 0.75 m)",
+              "title_locales": {
+                "zh": "标准实验台（0.95 × 0.75 m）"
+              },
+              "description": "Wider laboratory worktop with extra margin around baskets and movable props.",
+              "description_locales": {
+                "zh": "更宽敞的实验室台面，为收纳篮与可调小物品留出充足余量。"
+              }
+            },
+            {
+              "const": "large",
+              "title": "Large industrial bench (1.30 × 0.90 m)",
+              "title_locales": {
+                "zh": "大型工业实验台（1.30 × 0.90 m）"
+              },
+              "description": "Full-scale workbench footprint ready for mid-to-large manipulator arms (e.g. Franka FR3 / UR5e).",
+              "description_locales": {
+                "zh": "大尺寸工业实验台面，面向 Franka FR3 / UR5e 等中大型机械臂扩展。"
+              }
+            }
+          ],
+          "category": "environment",
+          "apply": "rebuild"
+        }
+      },
+      "additionalProperties": false
+    },
+    "builder": {
+      "module": "scenes.tabletop_workbench.generate",
+      "function": "build_configured",
+      "arguments": {},
+      "source_files": [
+        "scenes/tabletop_workbench/generate.py",
+        "scenes/tabletop_workbench/config.json",
+        "scenes/tabletop_workbench/objects.json",
+        "robots/so101/scene.xml",
+        "robots/so101/scene_box.xml",
+        "robots/so101/so101.xml",
+        "robots/so101/UPSTREAM.json"
+      ]
+    }
+  },
+  "physics": {
+    "dt": 0.001,
+    "realtime_factor": 1.0,
+    "render_width": 640,
+    "render_height": 480,
+    "stream_fps": 12,
+    "third_person": true,
+    "chase_back_m": 0.8,
+    "chase_up_m": 0.55,
+    "chase_min_m": 0.2,
+    "prop_bounds": {
+      "x_m": [
+        0.1,
+        0.51
+      ],
+      "y_m": [
+        -0.23,
+        0.23
+      ],
+      "min_spacing_m": 0.06
+    },
+    "scatterable_props": [
+      "snack"
+    ]
+  }
+}
