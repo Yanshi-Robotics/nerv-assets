@@ -521,7 +521,7 @@ def control_descriptor(cfg, catalog):
         "apply": "rebuild",
     }
 
-    source_paths = [Path(__file__), CONFIG, CATALOG]
+    source_paths = [CONFIG, CATALOG]
     for robot_spec in cfg["robots"].values():
         robot_dir = (ROOT / robot_spec["model"]).parent
         source_paths.extend(sorted(robot_dir.rglob("*.xml")))
@@ -538,7 +538,7 @@ def control_descriptor(cfg, catalog):
             "additionalProperties": False,
         },
         "builder": {
-            "module": "scenes.tabletop_workbench.generate",
+            "module": "nerv.world.plugins.tabletop_workbench",
             "function": "build_configured",
             "arguments": {},
             "source_files": unique_sources,
@@ -579,6 +579,8 @@ def world_descriptor(cfg, catalog, default_metadata):
         "label_zh": "桌面操作台",
         "single_node": True,
         "max_robots": 1,
+        "scene_profile": world_name,
+        "required_capabilities": ["sim:mujoco"],
         "cover": f"/worlds/{world_name}/cover.webp",
         "description": (
             "Configurable multi-arm tabletop manipulation arena with switchable task setups "

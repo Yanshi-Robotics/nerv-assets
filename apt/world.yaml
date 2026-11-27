@@ -6,6 +6,9 @@ engine: mujoco
 label: Manhattan duplex penthouse (nerv-assets apt)
 label_zh: 曼哈顿复式公寓
 max_robots: 4
+scene_profile: apt
+required_capabilities:
+  - sim:mujoco
 cover: /worlds/apt/cover.webp
 description: Two-storey Manhattan duplex penthouse overlooking Central Park with 24 furnished rooms, four time-of-day lighting phases, interactive fixtures, and shared multi-robot physics.
 description_zh: 俯瞰中央公园的双层曼哈顿复式豪宅，包含 24 个精细房间、四时段自然光照、可交互家具与多机器人共享物理舞台，适合多智能体会合与室内导航测试。

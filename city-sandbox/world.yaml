@@ -5,6 +5,12 @@
   "label": "Virtual City Sandbox (6.0 m x 6.0 m, S2-LeKiwi Circuit + S6-Kite1 Rooftop Helipads)",
   "label_zh": "虚拟城市沙盘（6m × 6m · 地面环路与屋顶停机坪）",
   "max_robots": 1,
+  "scene_profile": "city-sandbox",
+  "required_capabilities": [
+    "sim:mujoco",
+    "sim:mujoco-ros2-bridge",
+    "bus:ros2"
+  ],
   "cover": "/worlds/city-sandbox/cover.webp",
   "description": "A 6.0 m x 6.0 m miniature smart-city arena combining a two-way autonomous-driving circuit (traffic lights, dynamic junction signs, construction bypass, LiDAR obstacles) with dual elevated rooftop helipads and 3D airspace colliders for Kite-1 indoor micro-drone flights over ROS 2 Jazzy.",
   "description_zh": "6.0 m × 6.0 m 城市智能沙盘，融合地面双向自动驾驶环路（动态红绿灯、可切换路口指示牌、施工绕行与 360° 激光雷达）以及屋顶双停机坪与全三维空域碰撞体，同时支持 S2-LeKiwi 地面巡航与 S6-Kite1 微型无人机跨楼起降与 ROS 2 Jazzy 原生桥接。",

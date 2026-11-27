@@ -6,6 +6,10 @@
   "label_zh": "桌面操作台",
   "single_node": true,
   "max_robots": 1,
+  "scene_profile": "tabletop-workbench",
+  "required_capabilities": [
+    "sim:mujoco"
+  ],
   "cover": "/worlds/tabletop-workbench/cover.webp",
   "description": "Configurable multi-arm tabletop manipulation arena with switchable task setups (single pick-and-place, three-item semantic sorting, five-disk Tower of Hanoi, empty bench), swappable rigid and compliant props, adjustable bench sizes, and live in-simulation prop repositioning.",
   "description_zh": "面向多款机械臂的统一桌面操作实验台，单场景内置四种桌面布置（单物品抓取、三物品分类分拣、五层汉诺塔、空桌面）、五种可替换刚体/柔性物品、三档桌台尺寸，并支持仿真内免重启实时微调与随机摆放小物品。",
@@ -475,11 +479,10 @@
       "additionalProperties": false
     },
     "builder": {
-      "module": "scenes.tabletop_workbench.generate",
+      "module": "nerv.world.plugins.tabletop_workbench",
       "function": "build_configured",
       "arguments": {},
       "source_files": [
-        "scenes/tabletop_workbench/generate.py",
         "scenes/tabletop_workbench/config.json",
         "scenes/tabletop_workbench/objects.json",
         "robots/so101/scene.xml",
