@@ -52,5 +52,6 @@ physics:
   realtime_factor: 1.0
   render_width: 640
   render_height: 480
-  stream_fps: 12
+  stream_fps: 24
+  chase_ease: 0.85
   third_person: true
